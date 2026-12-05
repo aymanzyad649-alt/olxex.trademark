@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# أوكليكس — نسخة مبسطة من OLX
 
-## Getting Started
+منصة إعلانات مبوبة (بيع وشراء) مبنية بـ **Next.js 16** + **Prisma** + **SQLite** + **Tailwind CSS 4**.
 
-First, run the development server:
+## المميزات
+
+- تسجيل حساب جديد وتسجيل دخول (NextAuth + تشفير الباسورد بـ bcrypt).
+- تصفح كل الإعلانات مع فلترة بالكلمة المفتاحية، التصنيف، المدينة، السعر، والترتيب.
+- صفحة تفاصيل الإعلان مع الصور وبيانات البائع وزر الاتصال.
+- إضافة إعلان جديد (محمي — لازم تسجيل دخول).
+- إضافة/إزالة الإعلانات من المفضلة.
+- لوحة حساب فيها بياناتك وإعلاناتك وإحصائياتك مع إمكانية حذف إعلاناتك.
+- واجهة عربية RTL بالكامل ومتجاوبة مع الموبايل.
+
+## تشغيل المشروع
 
 ```bash
+npm install
+npx prisma migrate dev   # ينشئ الداتابيز من ملفات الـ migration (مرة واحدة)
+npm run db:seed          # يزرع التصنيفات وحسابات وإعلانات تجريبية
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+افتح [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### حساب تجريبي
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| البريد | كلمة المرور |
+| --- | --- |
+| `demo@olx.local` | `123456` |
+| `sara@olx.local` | `123456` |
 
-## Learn More
+## أوامر مفيدة
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run dev        # تشغيل التطوير
+npm run build      # بناء للإنتاج
+npm run start      # تشغيل نسخة الإنتاج
+npm run lint       # فحص الكود
+npm run db:seed    # إعادة زرع البيانات التجريبية
+npm run db:studio  # فتح Prisma Studio لمشاهدة الداتابيز
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## هيكل المشروع
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+prisma/
+  schema.prisma      # جداول الداتابيز
+  seed.mjs           # بيانات تجريبية
+src/
+  app/
+    page.tsx         # الرئيسية
+    ads/             # قائمة الإعلانات + التفاصيل + إضافة إعلان
+    favorites/       # المفضلة
+    dashboard/       # لوحة الحساب
+    login, register/ # المصادقة
+    api/             # مسارات API (تسجيل، إعلانات، مفضلة)
+  components/        # الهيدر، الفوتر، كارت الإعلان، الفورمات...
+  lib/               # auth، prisma، ثوابت، دوال مساعدة
+  proxy.ts           # حماية الصفحات (middleware سابقًا)
+```
 
-## Deploy on Vercel
+## ملاحظات
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- الصور بتتخزن كروابط (JSON) مش ملفات مرفوعة، عشان المشروع يبقى بسيط من غير
+  خدمة تخزين ملفات. تقدر تضيف رفع صور بعدين لو حبيت.
+- ملف `.env` فيه إعدادات التطوير. في الإنتاج غيّر `AUTH_SECRET` وقاعدة البيانات.

@@ -1,26 +1,300 @@
 @import "tailwindcss";
 
+/* ===== هوية "إديتوريال" =====
+   بيج دافي + عنابي + ذهبي. الألوان مستوحاة من المجلات الفاخرة،
+   وخط العناوين Amiri السيرِف بيدي إحساس راقي ومختلف عن أي قالب جاهز. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f5efe4; /* خلفية ورقية دافية */
+  --card: #fffdf8; /* أسطح الكروت */
+  --ink: #211b14; /* نص أساسي دافي مش أسود */
+  --muted: #8b8072; /* نص ثانوي */
+  --line: #e2d8c7; /* خطوط رفيعة */
+  --wine: #6d1f2b; /* العنابي الأساسي */
+  --wine-dark: #521520;
+  --gold: #b58a44; /* الذهبي */
+  --gold-soft: #efe2c4;
+  --sand: #ebe2d2; /* خلفيات ناعمة */
+  --deep: #231b15; /* الفوتر */
+  --danger: #a3242f;
 }
 
+/* بنعرّف الألوان دي لـ Tailwind عشان نستخدم bg-wine و text-gold وهكذا. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-wine: var(--wine);
+  --color-wine-dark: var(--wine-dark);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-sand: var(--sand);
+  --color-deep: var(--deep);
+  --color-danger: var(--danger);
+
+  /* خط العناوين السيرِف */
+  --font-display: "Amiri", "Times New Roman", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  /* Cairo للنصوص والواجهة، وAmiri للعناوين (class font-display) */
+  font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+  /* لمستين ذهبية/عنابية خفيفين في الخلفية بيدّوا دفء للورق */
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(181, 138, 68, 0.12), transparent 32%),
+    radial-gradient(circle at 0% 15%, rgba(109, 31, 43, 0.06), transparent 30%);
+  background-attachment: fixed;
+}
+
+/* تحديد واضح للعناصر اللي بتتنقل بالكيبورد */
+:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+
+/* إخفاء أسهم input الأرقام عشان الشكل يبقى نضيف */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* صف أفقي بيسكرول من غير شريط تمرير ظاهر (شريط الأقسام) */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* تلاشي ناعم على الطرف الشمال للصف اللي بيسكرول */
+.fade-x {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 28px);
+  mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+
+/* حركة ظهور خفيفة للأقسام الرئيسية */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise-in {
+  animation: rise-in 0.5s ease-out both;
+}
+
+/* إطار داخلي رفيع بيستخدم في البانرات الفخمة */
+.inner-frame {
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+/* ===== تأثير الهوفر: سلاش ساموراي + بتلات ورد =====
+   ضربة سيف ذهبية رفيعة بتعدّي على الصورة، ومعاها شوية بتلات
+   ورد طايرة لفوق. كله CSS عشان يبقى خفيف وسلس. */
+
+/* أي عنصر عليه كلاس blade-card بيبقى هو منطقة الهوفر */
+.blade-card {
+  position: relative;
+}
+
+/* شريط الضربة: طبقة فوق الصورة مقصوصة على حوافها */
+.blade-card .blade-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* الشريط نفسه — تدرّج أبيض/ذهبي بميل زي حد السيف */
+.blade-card .blade-sweep::before {
+  content: "";
+  position: absolute;
+  top: -70%;
+  bottom: -70%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 244, 214, 0.04) 24%,
+    rgba(255, 244, 214, 0.5) 42%,
+    #ffd34d 50%,
+    rgba(255, 255, 255, 0.85) 56%,
+    transparent 82%
+  );
+  transform: translateX(-240%) rotate(20deg);
+  opacity: 0;
+  filter: blur(0.4px);
+}
+
+.blade-card:hover .blade-sweep::before {
+  animation: blade-slash 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes blade-slash {
+  0% {
+    transform: translateX(-240%) rotate(20deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(420%) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+/* البتلة: شكل وردة صغير بلون العنابي */
+.blade-card .petal {
+  position: absolute;
+  bottom: 8%;
+  width: 8px;
+  height: 6px;
+  /* تدرّج بيدي إحساس بتلة وردة */
+  background: radial-gradient(circle at 30% 30%, #ffd9dd, #c9556a 55%, #6d1f2b);
+  border-radius: 60% 0 55% 55%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* كل بتلة ليها مكان واتجاه مختلف */
+.blade-card .petal-1 {
+  right: 18%;
+  --petal-x: -22px;
+  --petal-rot: 160deg;
+}
+.blade-card .petal-2 {
+  right: 46%;
+  width: 6px;
+  height: 5px;
+  --petal-x: 10px;
+  --petal-rot: -120deg;
+}
+.blade-card .petal-3 {
+  right: 74%;
+  width: 7px;
+  height: 5px;
+  --petal-x: 24px;
+  --petal-rot: 200deg;
+}
+
+.blade-card:hover .petal {
+  animation: petal-rise 1.05s ease-out forwards;
+}
+/* تأخير بسيط لكل بتلة عشان الطلوع يبان طبيعي */
+.blade-card:hover .petal-2 {
+  animation-delay: 0.08s;
+}
+.blade-card:hover .petal-3 {
+  animation-delay: 0.16s;
+}
+
+@keyframes petal-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.7);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--petal-x, -10px), -74px, 0) rotate(var(--petal-rot, 180deg))
+      scale(1);
+  }
+}
+
+/* احترام إعداد تقليل الحركة في النظام */
+@media (prefers-reduced-motion: reduce) {
+  .blade-card:hover .blade-sweep::before,
+  .blade-card:hover .petal {
+    animation: none;
+  }
+}
+
+/* ===== مؤشر الماوس المخصص =====
+   نقطة عنابية + حلقة ذهبية بتلحق المؤشر بنعومة، وبتلات ورد
+   بتتناثر مع الحركة في أي مكان في الموقع. */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  /* مخفيين لحد أول حركة ماوس عشان ميبانوش في الركن */
+  opacity: 0;
+  will-change: transform;
+}
+
+/* النقطة الصغيرة اللي بتتحرك مع الماوس بالظبط */
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wine);
+  box-shadow: 0 0 0 3px rgba(181, 138, 68, 0.22);
+}
+
+/* الحلقة اللي بتلحق الماوس بتأخير بسيط */
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(109, 31, 43, 0.4);
+  box-shadow: 0 0 24px rgba(181, 138, 68, 0.18);
+}
+
+/* بتلة ورد بتسقط من مكان الماوس */
+.cursor-petal {
+  position: fixed;
+  width: 9px;
+  height: 7px;
+  margin: -3px 0 0 -4px;
+  border-radius: 60% 0 55% 55%;
+  background: radial-gradient(circle at 30% 30%, #ffd9dd, #c9556a 55%, #6d1f2b);
+  pointer-events: none;
+  z-index: 9998;
+  animation: cursor-petal-fall 0.9s ease-out forwards;
+}
+
+@keyframes cursor-petal-fall {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0) rotate(0deg) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--petal-dx, 0px), var(--petal-dy, 40px))
+      rotate(var(--petal-rot, 120deg)) scale(1);
+  }
+}
+
+/* على الموبايل أو لو المستخدم طالب تقليل الحركة بنخفي التأثير */
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-dot,
+  .cursor-ring,
+  .cursor-petal {
+    display: none;
+  }
 }

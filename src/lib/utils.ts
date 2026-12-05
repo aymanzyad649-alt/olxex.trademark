@@ -1,0 +1,47 @@
+import { CURRENCY } from "./constants";
+
+// دوال صغيرة بتتكرر في الواجهات، جمعناها هنا عشان منكررهاش.
+
+// بيحوّل السعر لشكل مقروء: 1500 -> "1,500 ر.س"، والصفر بيظهر "على السؤال".
+export function formatPrice(price: number): string {
+  if (!price || price <= 0) return "على السؤال";
+  // استخدمنا أرقام إنجليزية مع فواصل (1,500) لأنها أوضح في الأسعار.
+  return `${price.toLocaleString("en-US")} ${CURRENCY}`;
+}
+
+// بيحوّل تاريخ النشر لجملة زي "منذ 5 دقايق" بدل التاريخ الكامل.
+export function timeAgo(date: Date): string {
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+
+  if (seconds < 60) return "الآن";
+
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `منذ ${minutes} دقيقة`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `منذ ${hours} ساعة`;
+
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `منذ ${days} يوم`;
+
+  // لو بقاله أكتر من شهر، بنعرض التاريخ نفسه.
+  return date.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+}
+
+// الإعلان مخزّن الصور كـ JSON string، والدالة دي بتحوله لمصفوفة بأمان.
+// لو النص اتخرب لأي سبب، بنرجع مصفوفة فاضية بدل ما الصفحة تقع.
+export function parseImages(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((url) => typeof url === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+// أول حرف من الاسم، بنستخدمه في دايرة الأفاتار.
+export function firstLetter(name?: string | null): string {
+  return name?.trim().charAt(0) || "؟";
+}
