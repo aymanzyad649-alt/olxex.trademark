@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { firstLetter } from "@/lib/utils";
 import SearchBar from "./SearchBar";
+import CitySelector from "./CitySelector";
 import LogoutButton from "./LogoutButton";
 
 // الهيدر بشكل مجلة: اسم الموقع، البحث، أدوات المستخدم، وشريط الأقسام.
@@ -41,20 +43,9 @@ export default async function Header() {
 
           <span className="hidden h-10 w-px bg-line lg:block" aria-hidden />
 
-          {/* المدينة الحالية */}
-          <Link
-            href="/ads?city=%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9"
-            className="hidden items-center gap-1.5 text-[12.5px] font-bold text-ink/60 transition hover:text-wine lg:flex"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="h-4 w-4" aria-hidden>
-              <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z" />
-              <circle cx="12" cy="10" r="2.5" />
-            </svg>
-            القاهرة
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3 w-3" aria-hidden>
-              <path d="m7 10 5 5 5-5" strokeLinecap="round" />
-            </svg>
-          </Link>
+          <Suspense fallback={<div className="hidden h-6 w-28 lg:block" />}>
+            <CitySelector />
+          </Suspense>
 
           {/* البحث: على الموبايل بينزل سطر لوحده */}
           <div className="order-3 w-full sm:order-none sm:w-auto sm:flex-1">

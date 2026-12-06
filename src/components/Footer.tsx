@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE_PHONE } from "@/lib/constants";
+import { SITE_EMAIL, SITE_PHONE } from "@/lib/constants";
 
 // الفوتر: خلفية غامقة، اسم الموقع، وروابط الأقسام الأساسية.
 export default function Footer() {
@@ -42,14 +42,30 @@ export default function Footer() {
           <div>
             <h3 className="mb-4 text-[13px] font-bold text-gold-soft">التواصل</h3>
             <p className="max-w-xs text-[12.5px] leading-7">
-              للاستفسارات والدعم، اتصل بنا على:
+              للاستفسارات والدعم، تواصل معنا:
             </p>
             <a
               href={`tel:${SITE_PHONE}`}
               dir="ltr"
               className="mt-2 inline-block text-[13px] font-semibold text-white transition hover:text-gold-soft"
             >
-              +20 101 310 3189
+              اتصال: +20 101 310 3189
+            </a>
+            <a
+              href={`https://wa.me/${SITE_PHONE.slice(1)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              className="mt-2 block text-[13px] font-semibold text-white transition hover:text-gold-soft"
+            >
+              واتساب: +20 101 310 3189
+            </a>
+            <a
+              href={`mailto:${SITE_EMAIL}`}
+              dir="ltr"
+              className="mt-2 block text-[13px] text-white/85 transition hover:text-gold-soft"
+            >
+              {SITE_EMAIL}
             </a>
           </div>
         </div>

@@ -128,6 +128,7 @@ export const CITIES = CITY_GROUPS.flatMap((group) => group.cities);
 
 export const CURRENCY = "جنيه";
 export const SITE_PHONE = "+201013103189";
+export const SITE_EMAIL = "maddarcompany@gmail.com";
 
 // أقصى عدد صور مسموح بيه في الإعلان الواحد.
 export const MAX_AD_IMAGES = 5;
