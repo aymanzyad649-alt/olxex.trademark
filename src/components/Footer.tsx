@@ -46,9 +46,7 @@ export default function Footer() {
             <h3 className="mb-4 text-[10px] font-bold tracking-[0.22em] text-gold" dir="ltr">QUICK LINKS</h3>
             <ul className="space-y-2.5 text-[12.5px]">
               <li><Link href="/ads" className="transition hover:text-white">كل الإعلانات</Link></li>
-              <li><Link href="/ads/new" className="transition hover:text-white">أضف إعلانك</Link></li>
-              <li><Link href="/favorites" className="transition hover:text-white">المفضلة</Link></li>
-              <li><Link href="/dashboard" className="transition hover:text-white">حسابي</Link></li>
+              <li><Link href="/" className="transition hover:text-white">الرئيسية</Link></li>
             </ul>
           </div>
 
@@ -67,9 +65,9 @@ export default function Footer() {
           <div>
             <h3 className="mb-4 text-[10px] font-bold tracking-[0.22em] text-gold" dir="ltr">CONTACT</h3>
             <ul className="space-y-2.5 text-[12.5px]">
-              <li>support@olx-clone.local</li>
-              <li>الرياض، المملكة العربية السعودية</li>
-              <li>كل يوم من 9 صباحًا لـ 9 مساءً</li>
+              <li>نسخة تجريبية للعرض فقط</li>
+              <li>البيانات المعروضة ثابتة</li>
+              <li>النشر والحسابات غير مفعّلين</li>
             </ul>
           </div>
         </div>

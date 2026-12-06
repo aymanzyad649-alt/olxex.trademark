@@ -1,26 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { ads, getAd } from "@/lib/data";
 import { firstLetter, formatPrice, parseImages, timeAgo } from "@/lib/utils";
 import { buildMetadata } from "@/lib/seo";
-import FavoriteButton from "@/components/FavoriteButton";
 import ImageGallery from "@/components/ImageGallery";
 
-// صفحة تفاصيل الإعلان بتقرأ البيانات الحية من الداتابيز.
-export const dynamic = "force-dynamic";
+export const dynamicParams = false;
 
 type Props = { params: Promise<{ id: string }> };
+
+export function generateStaticParams() {
+  return ads.map((ad) => ({ id: ad.id }));
+}
 
 // عنوان الصفحة في التاب بيبقى اسم الإعلان، مع وصف وصورة للمشاركة.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
 
-  const ad = await prisma.ad.findUnique({
-    where: { id },
-    select: { title: true, description: true, images: true, city: true },
-  });
+  const ad = getAd(id);
 
   // لو الإعلان مش موجود بنعلّم الصفحة noindex.
   if (!ad) {
@@ -44,32 +42,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AdDetailsPage({ params }: Props) {
   const { id } = await params;
-
-  // بنجيب الإعلان مع التصنيف وبيانات صاحبه (من غير الباسورد).
-  const ad = await prisma.ad.findUnique({
-    where: { id },
-    include: {
-      category: true,
-      user: {
-        select: { id: true, name: true, city: true, phone: true, createdAt: true },
-      },
-    },
-  });
+  const ad = getAd(id);
 
   if (!ad) notFound();
 
-  const session = await auth();
-  const currentUserId = session?.user?.id;
-
-  // هل الإعلان محفوظ في مفضلة المستخدم الحالي؟
-  const favorite = currentUserId
-    ? await prisma.favorite.findUnique({
-        where: { userId_adId: { userId: currentUserId, adId: ad.id } },
-      })
-    : null;
-
   const images = parseImages(ad.images);
-  const isOwner = currentUserId === ad.userId;
 
   return (
     <div className="mx-auto max-w-[1240px] px-5 py-8">
@@ -173,24 +150,10 @@ export default async function AdDetailsPage({ params }: Props) {
             <h2 className="mt-4 text-[13px] font-semibold leading-6 text-ink/75">{ad.title}</h2>
             <p className="mt-1 text-[11px] text-muted">{ad.city}</p>
 
-            <div className="mt-5 space-y-2">
-              {ad.user.phone ? (
-                <a
-                  href={`tel:${ad.user.phone}`}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-wine py-3 text-[13px] font-bold text-white transition hover:bg-wine-dark"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} className="h-4 w-4" aria-hidden>
-                    <path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z" />
-                  </svg>
-                  اتصل بالبائع
-                </a>
-              ) : (
-                <p className="rounded-2xl border border-line py-3 text-center text-[12px] text-muted">
-                  البائع مضافش رقم هاتف
-                </p>
-              )}
-
-              <FavoriteButton adId={ad.id} initialFavorited={Boolean(favorite)} showLabel />
+            <div className="mt-5">
+              <p className="rounded-2xl border border-line bg-sand/50 py-3 text-center text-[11px] leading-5 text-muted">
+                بيانات تجريبية للعرض فقط؛ التواصل مع البائع غير متاح.
+              </p>
             </div>
 
             {/* بيانات البائع */}
@@ -199,25 +162,19 @@ export default async function AdDetailsPage({ params }: Props) {
 
               <div className="flex items-center gap-3">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-wine font-display text-lg font-bold text-white">
-                  {firstLetter(ad.user.name)}
+                  {firstLetter(ad.seller.name)}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-[12.5px] font-bold">{ad.user.name}</p>
+                  <p className="truncate text-[12.5px] font-bold">{ad.seller.name}</p>
                   <p className="text-[10.5px] text-muted">
                     عضو منذ{" "}
-                    {ad.user.createdAt.toLocaleDateString("ar-EG", {
+                    {ad.seller.createdAt.toLocaleDateString("ar-EG", {
                       month: "long",
                       year: "numeric",
                     })}
                   </p>
                 </div>
               </div>
-
-              {ad.user.phone && (
-                <p className="mt-3 text-[12px] font-semibold text-ink/70" dir="ltr">
-                  {ad.user.phone}
-                </p>
-              )}
             </div>
 
             {/* تنبيه الأمان */}
@@ -225,16 +182,6 @@ export default async function AdDetailsPage({ params }: Props) {
               نصيحة أمان: اتفق على مكان عام، واتأكد من المنتج قبل ما تدفع.
             </p>
           </div>
-
-          {/* صاحب الإعلان بيشوف رابط للوحة حسابه */}
-          {isOwner && (
-            <div className="mt-4 rounded-2xl border border-gold/50 bg-gold-soft/60 p-4 text-sm">
-              <p className="font-bold text-wine">ده إعلانك أنت</p>
-              <Link href="/dashboard" className="mt-1 inline-block text-[12px] font-bold text-wine underline decoration-gold underline-offset-4">
-                إدارة إعلاناتي
-              </Link>
-            </div>
-          )}
         </aside>
       </div>
     </div>

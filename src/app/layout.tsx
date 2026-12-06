@@ -2,14 +2,16 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SessionProvider from "@/components/SessionProvider";
 import MouseTrail from "@/components/MouseTrail";
 
 // بيانات الموقع الأساسية: العنوان الافتراضي، القالب اللي بيضاف لاسم كل صفحة،
 // والوصف والكلمات المفتاحية اللي بتظهر في محركات البحث.
 export const metadata: Metadata = {
   // اللينك الأساسي اللي بيتستخدم في بناء روابط الميتا والصور.
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3200"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
+  ),
   title: {
     default: "أوكليكس | بيع واشتري اللي يليق بيك",
     template: "%s | أوكليكس",
@@ -58,13 +60,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="flex min-h-screen flex-col bg-paper text-ink antialiased selection:bg-gold-soft selection:text-ink">
-        <SessionProvider>
-          {/* مؤشر الماوس المخصص + بتلات الورد */}
-          <MouseTrail />
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </SessionProvider>
+        {/* مؤشر الماوس المخصص + بتلات الورد */}
+        <MouseTrail />
+        <Header />
+        <main className="flex-1">{children}</main>
+        <Footer />
       </body>
     </html>
   );

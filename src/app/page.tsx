@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { ads, categories } from "@/lib/data";
 import { formatPrice, parseImages } from "@/lib/utils";
 import { buildMetadata } from "@/lib/seo";
 import AdCard from "@/components/AdCard";
@@ -7,16 +7,12 @@ import CategoryIcon from "@/components/CategoryIcon";
 import SmartImage from "@/components/SmartImage";
 import SwordHover from "@/components/SwordHover";
 
-// الرئيسية بتقرأ من الداتابيز مباشرة، فخلّيناها dynamic عشان الإعلانات
-// الجديدة تظهر فورًا بدل ما تتخزن نسخة ثابتة وقت البناء.
-export const dynamic = "force-dynamic";
-
 // ميتا الرئيسية: عنوان ووصف بيشرحوا المنصة وكلمات مفتاحية للبحث.
 export const metadata = {
   ...buildMetadata({
     title: "بيع واشتري اللي يليق بيك",
     description:
-      "أوكليكس منصة إعلانات مبوبة عربية: انشر إعلانك مجانًا ووصل لمشترين جادين في السيارات والعقارات والموبايلات والأثاث وأكتر.",
+      "تصفّح إعلانات أوكليكس التجريبية في السيارات والعقارات والموبايلات والأثاث وأقسام متنوعة.",
     path: "/",
     keywords: ["سوق إعلانات", "إعلانات مجانية", "الرياض", "بيع", "شراء"],
   }),
@@ -24,22 +20,11 @@ export const metadata = {
   title: { absolute: "أوكليكس | بيع واشتري اللي يليق بيك" },
 };
 
-export default async function HomePage() {
-  // التصنيفات مع عدد الإعلانات + أحدث الإعلانات، كله في نفس الوقت.
-  const [categories, latestAds] = await Promise.all([
-    prisma.category.findMany({
-      orderBy: { name: "asc" },
-      include: { _count: { select: { ads: true } } },
-    }),
-    prisma.ad.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 8,
-      include: { category: true },
-    }),
-  ]);
-
-  // مجموع الإعلانات من عدّاد كل قسم (بدون استعلام إضافي).
-  const totalAds = categories.reduce((sum, category) => sum + category._count.ads, 0);
+export default function HomePage() {
+  const latestAds = [...ads]
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(0, 8);
+  const totalAds = ads.length;
 
   // إعلان الغلاف + إعلان فرعي للكولاج.
   const cover = latestAds[0];
@@ -49,6 +34,12 @@ export default async function HomePage() {
 
   return (
     <div>
+      <div className="mx-auto mt-5 max-w-[1240px] px-5">
+        <p className="rounded-xl border border-gold/40 bg-gold-soft/40 px-4 py-3 text-center text-[12px] leading-6 text-ink/70">
+          نسخة عرض تجريبية ببيانات ثابتة — التصفح متاح، لكن إنشاء الحسابات ونشر الإعلانات غير مفعّلين.
+        </p>
+      </div>
+
       {/* ===== الغلاف ===== */}
       <section className="mx-auto max-w-[1240px] px-5">
         <div className="rise-in grid items-center gap-12 border-b border-line py-10 lg:grid-cols-[1.02fr_0.98fr] lg:py-16">
@@ -70,8 +61,8 @@ export default async function HomePage() {
             </h1>
 
             <p className="mt-6 max-w-md text-[13.5px] leading-8 text-muted">
-              منصة إعلانات مختارة بعناية: سيارات، عقارات، موبايلات، أثاث وأكتر.
-              اعرض حاجتك مجانًا ووصل لمشترين جادين من غير وسطاء.
+              تصفّح إعلانات تجريبية في السيارات والعقارات والموبايلات والأثاث وأقسام متنوعة.
+              ابحث حسب المدينة والسعر والقسم.
             </p>
 
             {/* الأزرار */}
@@ -83,10 +74,10 @@ export default async function HomePage() {
                 تصفّح الإعلانات
               </Link>
               <Link
-                href="/ads/new"
+                href="/ads"
                 className="text-[13px] font-bold text-wine underline decoration-gold decoration-2 underline-offset-8 transition hover:text-wine-dark"
               >
-                أضف إعلانك مجانًا
+                استكشف الأقسام
               </Link>
             </div>
 
@@ -94,7 +85,7 @@ export default async function HomePage() {
             <div className="mt-10 flex divide-x divide-x-reverse divide-line border-y border-line">
               <div className="flex-1 py-3.5 pl-4">
                 <p className="font-display text-2xl font-bold leading-none">{totalAds}</p>
-                <p className="mt-1.5 text-[10px] text-muted">إعلان منشور</p>
+                <p className="mt-1.5 text-[10px] text-muted">إعلان تجريبي</p>
               </div>
               <div className="flex-1 py-3.5 pr-4">
                 <p className="font-display text-2xl font-bold leading-none">{categories.length}</p>
@@ -102,7 +93,7 @@ export default async function HomePage() {
               </div>
               <div className="flex-1 py-3.5 pr-4">
                 <p className="font-display text-2xl font-bold leading-none">24/7</p>
-                <p className="mt-1.5 text-[10px] text-muted">نشر مجاني</p>
+                <p className="mt-1.5 text-[10px] text-muted">تصفح في أي وقت</p>
               </div>
             </div>
           </div>
@@ -197,7 +188,9 @@ export default async function HomePage() {
                 <span className="block truncate font-display text-[19px] font-bold leading-7 transition group-hover:text-wine">
                   {category.name}
                 </span>
-                <span className="block text-[10px] text-muted">{category._count.ads} إعلان</span>
+                <span className="block text-[10px] text-muted">
+                  {ads.filter((ad) => ad.category.id === category.id).length} إعلان
+                </span>
               </span>
 
               <span className="text-gold transition duration-300 group-hover:-translate-x-1" aria-hidden>
@@ -216,21 +209,21 @@ export default async function HomePage() {
           <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
               <p className="text-[8.5px] font-bold tracking-[0.32em] text-gold-soft" dir="ltr">
-                SELL WITH US
+                EXPLORE
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">
-                عندك حاجة تستحق تتباع؟
+                بتدور على حاجة مميزة؟
               </h2>
               <p className="mt-2 max-w-md text-[12.5px] leading-6 text-white/60">
-                صوّرها، اكتب سعرها، وانشرها في دقيقة — الباقي علينا.
+                تصفّح الإعلانات التجريبية وابحث حسب القسم والمدينة والسعر.
               </p>
             </div>
 
             <Link
-              href="/ads/new"
+              href="/ads"
               className="shrink-0 rounded-full border border-gold bg-gold px-6 py-3 text-[12.5px] font-bold text-deep transition hover:bg-[#c9a45f]"
             >
-              ابدأ البيع الآن
+              تصفّح الإعلانات
             </Link>
           </div>
         </div>
@@ -253,10 +246,7 @@ export default async function HomePage() {
         {latestAds.length === 0 ? (
           <div className="mt-6 rounded-3xl border border-line bg-card px-6 py-16 text-center">
             <p className="font-display text-2xl font-bold">لسه مفيش إعلانات هنا</p>
-            <p className="mt-1 text-sm text-muted">كن أول واحد ينشر إعلان على المنصة.</p>
-            <Link href="/ads/new" className="mt-6 inline-block rounded-full bg-wine px-6 py-2.5 text-sm font-bold text-white">
-              أضف إعلانك
-            </Link>
+            <p className="mt-1 text-sm text-muted">لا توجد إعلانات تجريبية حاليًا.</p>
           </div>
         ) : (
           <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-9 md:grid-cols-3 lg:grid-cols-4">
