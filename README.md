@@ -27,11 +27,13 @@ npm run dev
 
 ### إحصائيات Google
 
-يدعم الموقع Google Analytics 4 لإحصاء الزيارات ومصادرها، وGoogle Search Console لمتابعة الظهور والنقرات من نتائج بحث Google.
+يدعم الموقع Google Tag Manager، وتُدار إحصائيات Google Analytics 4 من خلال الحاوية.
 
-1. في Google Analytics أنشئ Web data stream وانسخ **Measurement ID** الذي يبدأ بـ `G-` إلى متغير Railway `NEXT_PUBLIC_GA_ID`. تتبع مشاهدة الصفحات يعمل في الإنتاج فقط، ويشمل التنقل بين صفحات الموقع.
-2. في Google Search Console أضف الموقع كـ URL-prefix property، واختر التحقق بواسطة **HTML tag**. انسخ قيمة `content` فقط إلى متغير Railway `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`. إذا اخترت Domain property، يلزم إضافة سجل DNS لدى مزود النطاق بدلًا من هذا المتغير.
-3. أعد نشر الخدمة بعد إضافة المتغيرات.
+1. أضف معرّف حاوية GTM الذي يبدأ بـ `GTM-` إلى متغير Railway `NEXT_PUBLIC_GTM_ID`.
+2. في Google Tag Manager تأكد أن Google tag/GA4 tag يستخدم **Measurement ID** الصحيح، وأن مشاهدات الصفحات عند التنقل بين الصفحات مفعّلة.
+3. أعد نشر الخدمة بعد تغيير المتغير.
+
+لربط Search Console بشكل منفصل، أضف الموقع كـ URL-prefix property واختر التحقق بواسطة **HTML tag**. انسخ قيمة `content` فقط إلى متغير Railway `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`. إذا اخترت Domain property، يلزم إضافة سجل DNS لدى مزود النطاق.
 
 ### حساب تجريبي
 
