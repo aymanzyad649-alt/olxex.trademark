@@ -1,10 +1,24 @@
 import Link from "next/link";
-import { categories } from "@/lib/data";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { firstLetter } from "@/lib/utils";
 import SearchBar from "./SearchBar";
+import LogoutButton from "./LogoutButton";
 
 // الهيدر بشكل مجلة: شريط علوي رفيع، اسم الموقع بخط سيرِف كبير،
 // بحث مربّع، وتحته شريط أقسام بخطوط ذهبية رفيعة.
-export default function Header() {
+export default async function Header() {
+  // بنجيب الجلسة والأقسام في نفس الوقت عشان الصفحة تفتح أسرع.
+  const [session, categories] = await Promise.all([
+    auth(),
+    prisma.category.findMany({
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, slug: true },
+    }),
+  ]);
+
+  const user = session?.user;
+
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur">
       {/* شريط علوي رفيع زي المجلات */}
@@ -16,6 +30,7 @@ export default function Header() {
           </p>
           <div className="flex items-center gap-4 font-bold">
             <Link href="/ads" className="transition hover:text-wine">الإعلانات</Link>
+            <Link href="/dashboard" className="transition hover:text-wine">حسابي</Link>
             <span className="text-line" aria-hidden>|</span>
             <span className="tracking-[0.22em] text-gold" dir="ltr">EST. 2026</span>
           </div>
@@ -59,24 +74,48 @@ export default function Header() {
           {/* أدوات المستخدم */}
           <nav className="flex items-center gap-2">
             <Link
-              href="/ads"
-              aria-label="تصفح الإعلانات"
+              href="/favorites"
+              aria-label="المفضلة"
               className="grid h-9 w-9 place-items-center rounded-full border border-line bg-card text-ink/50 transition hover:border-wine hover:text-wine"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="h-4 w-4" aria-hidden>
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.2-3.2" strokeLinecap="round" />
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z" />
               </svg>
             </Link>
 
+            {user ? (
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/dashboard"
+                  title={user.name ?? "حسابي"}
+                  className="grid h-9 w-9 place-items-center rounded-full bg-wine font-display text-base font-bold text-white transition hover:bg-wine-dark"
+                >
+                  {firstLetter(user.name)}
+                </Link>
+                <LogoutButton />
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-card px-3 text-[12.5px] font-bold text-ink/60 transition hover:border-wine hover:text-wine"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="h-4 w-4" aria-hidden>
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21a8 8 0 0 1 16 0" strokeLinecap="round" />
+                </svg>
+                دخول
+              </Link>
+            )}
+
             <Link
-              href="/ads"
+              href="/ads/new"
               className="flex h-9 items-center gap-1.5 rounded-full bg-wine px-3.5 text-[12.5px] font-bold text-white transition hover:bg-wine-dark sm:px-4"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="h-4 w-4" aria-hidden>
                 <path d="M12 5v14M5 12h14" strokeLinecap="round" />
               </svg>
-              <span>تصفّح</span>
+              <span className="hidden sm:inline">أضف إعلان</span>
+              <span className="sm:hidden">أضف</span>
             </Link>
           </nav>
         </div>

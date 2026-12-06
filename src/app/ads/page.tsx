@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ads as staticAds, categories } from "@/lib/data";
+import type { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { CITIES } from "@/lib/constants";
 import { buildMetadata } from "@/lib/seo";
 import AdCard from "@/components/AdCard";
@@ -49,28 +50,32 @@ export default async function AdsPage({ searchParams }: { searchParams: SearchPa
   const maxPrice = single(params.max);
   const sort = single(params.sort) || "newest";
 
-  const min = minPrice && !Number.isNaN(Number(minPrice)) ? Number(minPrice) : undefined;
-  const max = maxPrice && !Number.isNaN(Number(maxPrice)) ? Number(maxPrice) : undefined;
-  const normalizedQuery = q.toLocaleLowerCase();
-  const filteredAds = staticAds.filter((ad) => {
-    const matchesQuery =
-      !normalizedQuery ||
-      ad.title.toLocaleLowerCase().includes(normalizedQuery) ||
-      ad.description.toLocaleLowerCase().includes(normalizedQuery);
-    const matchesCategory = !categorySlug || ad.category.slug === categorySlug;
-    const matchesCity = !city || ad.city === city;
-    const matchesMin = min === undefined || ad.price >= min;
-    const matchesMax = max === undefined || ad.price <= max;
+  // ===== بناء شرط البحث =====
+  const where: Prisma.AdWhereInput = {};
 
-    return matchesQuery && matchesCategory && matchesCity && matchesMin && matchesMax;
-  });
-  const ads = filteredAds
-    .sort((a, b) => {
-      if (sort === "cheapest") return a.price - b.price;
-      if (sort === "expensive") return b.price - a.price;
-      return b.createdAt.getTime() - a.createdAt.getTime();
-    })
-    .slice(0, 40);
+  // الكلمة المفتاحية بتدوّر في العنوان والوصف.
+  if (q) {
+    where.OR = [{ title: { contains: q } }, { description: { contains: q } }];
+  }
+
+  if (categorySlug) where.category = { slug: categorySlug };
+  if (city) where.city = city;
+
+  // فلتر السعر بس لو المستخدم كتب رقم فعلاً.
+  const priceFilter: { gte?: number; lte?: number } = {};
+  if (minPrice && !Number.isNaN(Number(minPrice))) priceFilter.gte = Number(minPrice);
+  if (maxPrice && !Number.isNaN(Number(maxPrice))) priceFilter.lte = Number(maxPrice);
+  if (Object.keys(priceFilter).length > 0) where.price = priceFilter;
+
+  // الترتيب حسب اختيار المستخدم.
+  let orderBy: Prisma.AdOrderByWithRelationInput = { createdAt: "desc" };
+  if (sort === "cheapest") orderBy = { price: "asc" };
+  if (sort === "expensive") orderBy = { price: "desc" };
+
+  const [categories, ads] = await Promise.all([
+    prisma.category.findMany({ orderBy: { name: "asc" } }),
+    prisma.ad.findMany({ where, orderBy, take: 40, include: { category: true } }),
+  ]);
 
   // اسم القسم الحالي بنستخدمه في العنوان لو فلتر قسم مختار.
   const activeCategory = categories.find((category) => category.slug === categorySlug);
@@ -105,10 +110,10 @@ export default async function AdsPage({ searchParams }: { searchParams: SearchPa
         </div>
 
         <Link
-          href="/"
+          href="/ads/new"
           className="rounded-full border border-wine bg-wine px-5 py-2.5 text-[12px] font-bold text-white transition hover:bg-wine-dark"
         >
-          الصفحة الرئيسية
+          + أضف إعلان
         </Link>
       </div>
 

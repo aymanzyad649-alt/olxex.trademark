@@ -1,0 +1,70 @@
+// Prisma schema: هنا بنوصّف شكل الداتابيز (الجداول والعلاقات بينها).
+// المشروع شغّال على SQLite عشان يبقى سهل تشغيله على أي جهاز من غير سيرفر داتابيز.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// المستخدم: أي شخص بيعمل حساب عشان ينشر إعلانات أو يحفظ إعلانات في المفضلة.
+model User {
+  id        String   @id @default(cuid()) // معرّف فريد بيتولد تلقائيًا
+  email     String   @unique // البريد الإلكتروني وبيستخدم في تسجيل الدخول
+  name      String
+  password  String // بنخزّن الهاش مش الباسورد الأصلي
+  phone     String? // اختياري
+  city      String? // اختياري
+  createdAt DateTime @default(now())
+
+  ads       Ad[] // الإعلانات اللي المستخدم ده ناشرها
+  favorites Favorite[] // الإعلانات اللي حفظها
+}
+
+// التصنيف: زي سيارات، عقارات، موبايلات... وبيستخدم في الفلترة.
+model Category {
+  id   String @id @default(cuid())
+  name String @unique
+  slug String @unique // نسخة إنجليزية من الاسم للاستخدام في الروابط والفلترة
+  icon String // إيموجي بيظهر في الواجهة
+
+  ads Ad[]
+}
+
+// الإعلان نفسه: ده قلب المشروع.
+model Ad {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  price       Float // سعر الإعلان (لو صفر بنعرضه "على السؤال")
+  city        String
+  images      String   @default("[]") // بنخزّن روابط الصور كـ JSON string
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // صاحب الإعلان: لو المستخدم اتحذف، إعلاناته تتحذف معاه (Cascade)
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // التصنيف: مينفعش إعلان من غير تصنيف
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  favorites Favorite[]
+}
+
+// المفضلة: بتربط مستخدم بإعلان، ومنعنا تكرار نفس الإعلان لنفس المستخدم.
+model Favorite {
+  id     String @id @default(cuid())
+  userId String
+  adId   String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ad   Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  // قيد unique مركّب: مستخدم واحد ميقدرش يضيف نفس الإعلان مرتين
+  @@unique([userId, adId])
+}
