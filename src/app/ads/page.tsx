@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { CITIES } from "@/lib/constants";
+import { CITY_GROUPS } from "@/lib/constants";
 import { buildMetadata } from "@/lib/seo";
 import AdCard from "@/components/AdCard";
 import CollapsibleFilters from "@/components/CollapsibleFilters";
@@ -161,8 +161,12 @@ export default async function AdsPage({ searchParams }: { searchParams: SearchPa
                   <label className={labelClass}>المدينة</label>
                   <select name="city" defaultValue={city} className={inputClass}>
                     <option value="">كل المدن</option>
-                    {CITIES.map((item) => (
-                      <option key={item} value={item}>{item}</option>
+                    {CITY_GROUPS.map((group) => (
+                      <optgroup key={group.label} label={group.label}>
+                        {group.cities.map((item) => (
+                          <option key={item} value={item}>{item}</option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                 </div>

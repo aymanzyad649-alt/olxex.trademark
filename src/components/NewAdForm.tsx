@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CITIES, MAX_AD_IMAGES, MAX_AD_IMAGE_SIZE } from "@/lib/constants";
+import { CITY_GROUPS, MAX_AD_IMAGES, MAX_AD_IMAGE_SIZE } from "@/lib/constants";
 
 type Category = { id: string; name: string; icon: string };
 
@@ -173,8 +173,12 @@ export default function NewAdForm({ categories }: { categories: Category[] }) {
           className={inputClass}
         >
           <option value="">اختر المدينة</option>
-          {CITIES.map((city) => (
-            <option key={city} value={city}>{city}</option>
+          {CITY_GROUPS.map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.cities.map((city) => (
+                <option key={city} value={city}>{city}</option>
+              ))}
+            </optgroup>
           ))}
         </select>
       </div>

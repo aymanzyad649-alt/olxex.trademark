@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CITIES } from "@/lib/constants";
+import { CITY_GROUPS } from "@/lib/constants";
 
 // ستايل المدخلات: خط سفلي رفيع زي فورمات المجلات.
 const inputClass =
@@ -116,10 +116,14 @@ export default function RegisterForm() {
             className={inputClass}
           >
             <option value="">اختر المدينة</option>
-            {CITIES.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
+            {CITY_GROUPS.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.cities.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </div>
