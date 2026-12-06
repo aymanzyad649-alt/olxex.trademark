@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SessionProvider from "@/components/SessionProvider";
 import MouseTrail from "@/components/MouseTrail";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 // بيانات الموقع الأساسية: العنوان الافتراضي، القالب اللي بيضاف لاسم كل صفحة،
 // والوصف والكلمات المفتاحية اللي بتظهر في محركات البحث.
@@ -34,6 +35,9 @@ export const metadata: Metadata = {
     description:
       "منصة إعلانات مبوبة للبيع والشراء: سيارات، عقارات، موبايلات، أثاث وأكتر — بيع واشتري اللي يليق بيك.",
   },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+  },
   robots: { index: true, follow: true },
 };
 
@@ -58,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="flex min-h-screen flex-col bg-paper text-ink antialiased selection:bg-gold-soft selection:text-ink">
+        <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_ID} />
         <SessionProvider>
           {/* مؤشر الماوس المخصص + بتلات الورد */}
           <MouseTrail />

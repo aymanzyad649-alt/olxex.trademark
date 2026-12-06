@@ -25,6 +25,14 @@ npm run dev
 
 افتح [http://localhost:3000](http://localhost:3000).
 
+### إحصائيات Google
+
+يدعم الموقع Google Analytics 4 لإحصاء الزيارات ومصادرها، وGoogle Search Console لمتابعة الظهور والنقرات من نتائج بحث Google.
+
+1. في Google Analytics أنشئ Web data stream وانسخ **Measurement ID** الذي يبدأ بـ `G-` إلى متغير Railway `NEXT_PUBLIC_GA_ID`. تتبع مشاهدة الصفحات يعمل في الإنتاج فقط، ويشمل التنقل بين صفحات الموقع.
+2. في Google Search Console أضف الموقع كـ URL-prefix property، واختر التحقق بواسطة **HTML tag**. انسخ قيمة `content` فقط إلى متغير Railway `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`. إذا اخترت Domain property، يلزم إضافة سجل DNS لدى مزود النطاق بدلًا من هذا المتغير.
+3. أعد نشر الخدمة بعد إضافة المتغيرات.
+
 ### حساب تجريبي
 
 | البريد | كلمة المرور |
