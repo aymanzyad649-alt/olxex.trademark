@@ -1,5 +1,7 @@
 # أوكليكس — نسخة مبسطة من OLX
 
+> **الموقع المباشر:** [افتح أوكليكس](https://olxex-production.up.railway.app). يعرض GitHub ملف المشروع؛ التطبيق يعمل على Railway.
+
 منصة إعلانات مبوبة (بيع وشراء) مبنية بـ **Next.js 16** + **Prisma** + **SQLite** + **Tailwind CSS 4**.
 
 ## المميزات
