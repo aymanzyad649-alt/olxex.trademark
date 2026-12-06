@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { buildMetadata } from "@/lib/seo";
-import { firstLetter, formatPrice, parseImages } from "@/lib/utils";
+import { firstLetter, formatNumber, formatPrice, parseImages } from "@/lib/utils";
 import DeleteAdButton from "@/components/DeleteAdButton";
 import CategoryIcon from "@/components/CategoryIcon";
 import SmartImage from "@/components/SmartImage";
@@ -49,8 +49,7 @@ export default async function DashboardPage() {
             {firstLetter(user.name)}
           </span>
           <div>
-            <p className="text-[8.5px] font-bold tracking-[0.32em] text-gold" dir="ltr">MY ACCOUNT</p>
-            <h1 className="mt-1 font-display text-3xl font-bold sm:text-4xl">{user.name}</h1>
+            <h1 className="font-display text-3xl font-bold sm:text-4xl">{user.name}</h1>
             <p className="mt-1 text-[11.5px] text-muted">{user.email}</p>
           </div>
         </div>
@@ -66,11 +65,11 @@ export default async function DashboardPage() {
       {/* إحصائيات */}
       <div className="grid grid-cols-3 divide-x divide-x-reverse divide-line border-b border-line">
         <div className="py-5 pl-4">
-          <p className="font-display text-3xl font-bold leading-none">{ads.length}</p>
+          <p className="font-display text-3xl font-bold leading-none">{formatNumber(ads.length)}</p>
           <p className="mt-1.5 text-[10px] text-muted">إعلاناتي</p>
         </div>
         <div className="py-5 pr-4">
-          <p className="font-display text-3xl font-bold leading-none">{favoritesCount}</p>
+          <p className="font-display text-3xl font-bold leading-none">{formatNumber(favoritesCount)}</p>
           <p className="mt-1.5 text-[10px] text-muted">المفضلة</p>
         </div>
         <div className="py-5 pr-4">
@@ -95,11 +94,8 @@ export default async function DashboardPage() {
 
       {/* إعلاناتي */}
       <div className="mt-4 flex items-end justify-between border-b border-ink pb-3">
-        <div className="flex items-baseline gap-3">
-          <span className="font-display text-sm font-bold text-gold" dir="ltr">01</span>
-          <h2 className="font-display text-2xl font-bold">إعلاناتي</h2>
-        </div>
-        <span className="text-[10.5px] text-muted">{ads.length} إعلان</span>
+        <h2 className="font-display text-2xl font-bold">إعلاناتي</h2>
+        <span className="text-[10.5px] text-muted">{formatNumber(ads.length)} إعلان</span>
       </div>
 
       {ads.length === 0 ? (

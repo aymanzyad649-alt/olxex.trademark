@@ -2,11 +2,10 @@ import { CURRENCY } from "./constants";
 
 // دوال صغيرة بتتكرر في الواجهات، جمعناها هنا عشان منكررهاش.
 
-// بيحوّل السعر لشكل مقروء: 1500 -> "1,500 ر.س"، والصفر بيظهر "على السؤال".
+// بيحوّل السعر لشكل مقروء بأرقام عربية، والصفر بيظهر "على السؤال".
 export function formatPrice(price: number): string {
   if (!price || price <= 0) return "على السؤال";
-  // استخدمنا أرقام إنجليزية مع فواصل (1,500) لأنها أوضح في الأسعار.
-  return `${price.toLocaleString("en-US")} ${CURRENCY}`;
+  return `${price.toLocaleString("ar-EG")} ${CURRENCY}`;
 }
 
 // بيحوّل تاريخ النشر لجملة زي "منذ 5 دقايق" بدل التاريخ الكامل.
@@ -16,16 +15,20 @@ export function timeAgo(date: Date): string {
   if (seconds < 60) return "الآن";
 
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `منذ ${minutes} دقيقة`;
+  if (minutes < 60) return `منذ ${minutes.toLocaleString("ar-EG")} دقيقة`;
 
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `منذ ${hours} ساعة`;
+  if (hours < 24) return `منذ ${hours.toLocaleString("ar-EG")} ساعة`;
 
   const days = Math.floor(hours / 24);
-  if (days < 30) return `منذ ${days} يوم`;
+  if (days < 30) return `منذ ${days.toLocaleString("ar-EG")} يوم`;
 
   // لو بقاله أكتر من شهر، بنعرض التاريخ نفسه.
   return date.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+}
+
+export function formatNumber(value: number): string {
+  return value.toLocaleString("ar-EG");
 }
 
 // الإعلان مخزّن الصور كـ JSON string، والدالة دي بتحوله لمصفوفة بأمان.

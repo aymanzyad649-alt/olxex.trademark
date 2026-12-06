@@ -87,12 +87,7 @@ export default async function AdDetailsPage({ params }: Props) {
       <div className="mt-5 grid gap-10 lg:grid-cols-[minmax(0,1fr)_350px]">
         {/* ===== المقال: العنوان + الصور + الوصف ===== */}
         <article className="min-w-0">
-          <p className="flex items-center gap-3 text-[10px] font-bold text-gold">
-            <span className="h-px w-8 bg-gold" aria-hidden />
-            {ad.category.name}
-          </p>
-
-          <h1 className="mt-3 font-display text-3xl font-bold leading-[1.4] sm:text-[40px]">
+          <h1 className="font-display text-3xl font-bold leading-[1.4] sm:text-[40px]">
             {ad.title}
           </h1>
 
@@ -110,10 +105,7 @@ export default async function AdDetailsPage({ params }: Props) {
 
           {/* الوصف */}
           <div className="mt-9 border-t border-ink pt-5">
-            <div className="flex items-baseline gap-3">
-              <span className="font-display text-sm font-bold text-gold" dir="ltr">01</span>
-              <h2 className="font-display text-2xl font-bold">الوصف</h2>
-            </div>
+            <h2 className="font-display text-2xl font-bold">الوصف</h2>
 
             <p className="mt-4 whitespace-pre-line text-[13.5px] leading-8 text-ink/75">
               {ad.description}
@@ -122,10 +114,7 @@ export default async function AdDetailsPage({ params }: Props) {
 
           {/* تفاصيل الإعلان */}
           <div className="mt-8 border-t border-line pt-5">
-            <div className="flex items-baseline gap-3">
-              <span className="font-display text-sm font-bold text-gold" dir="ltr">02</span>
-              <h2 className="font-display text-2xl font-bold">التفاصيل</h2>
-            </div>
+            <h2 className="font-display text-2xl font-bold">التفاصيل</h2>
 
             <div className="mt-4 grid gap-x-10 sm:grid-cols-2">
               <div className="flex items-center justify-between border-b border-line py-2.5 text-[12px]">
@@ -159,7 +148,6 @@ export default async function AdDetailsPage({ params }: Props) {
           <div className="rounded-3xl border border-line border-t-2 border-t-gold bg-card p-6 lg:sticky lg:top-[178px]">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-[8.5px] font-bold tracking-[0.28em] text-gold" dir="ltr">PRICE</p>
                 <p className="mt-1 font-display text-[32px] font-bold leading-none text-wine">
                   {formatPrice(ad.price)}
                 </p>
@@ -195,7 +183,7 @@ export default async function AdDetailsPage({ params }: Props) {
 
             {/* بيانات البائع */}
             <div className="mt-6 border-t border-line pt-5">
-              <p className="mb-3 text-[8.5px] font-bold tracking-[0.28em] text-gold" dir="ltr">SELLER</p>
+              <h2 className="mb-3 font-display text-lg font-bold">البائع</h2>
 
               <div className="flex items-center gap-3">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-wine font-display text-lg font-bold text-white">

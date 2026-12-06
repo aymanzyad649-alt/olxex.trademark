@@ -48,14 +48,11 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
     <div className="w-full max-w-md rounded-3xl border border-line border-t-2 border-t-gold bg-card p-8 shadow-[0_35px_70px_-55px_rgba(33,27,20,0.8)]">
       <div className="text-center">
         <p className="font-display text-3xl font-bold leading-none text-wine">أوكليكس</p>
-        <p className="mt-1.5 text-[8px] font-semibold tracking-[0.32em] text-gold" dir="ltr">
-          MARKETPLACE
-        </p>
       </div>
 
-      <h1 className="mt-7 text-center font-display text-2xl font-bold">أهلاً بيك تاني</h1>
+      <h1 className="mt-7 text-center font-display text-2xl font-bold">سجّل دخولك إلى حسابك</h1>
       <p className="mb-6 mt-1 text-center text-[12px] text-muted">
-        سجّل دخولك وكمّل من حيث ما وقفت.
+        اكتب بياناتك للوصول لإعلاناتك والمفضلة.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-5">

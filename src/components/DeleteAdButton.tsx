@@ -15,13 +15,14 @@ export default function DeleteAdButton({ adId }: { adId: string }) {
     setLoading(true);
     try {
       const res = await fetch(`/api/ads/${adId}`, { method: "DELETE" });
+      const data: { error?: string; warning?: string } = await res.json();
 
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
         alert(data.error ?? "مش قادر أحذف الإعلان");
         return;
       }
 
+      if (data.warning) alert(data.warning);
       router.refresh();
     } catch {
       alert("حصل خطأ في الاتصال، جرّب تاني");

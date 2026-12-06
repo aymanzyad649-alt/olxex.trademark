@@ -15,8 +15,7 @@ export type AdCardData = {
   category: { name: string; icon: string; slug: string } | null;
 };
 
-// كارت الإعلان بأسلوب المجلات: صورة بإطار رفيع، السعر بخط سيرِف عنابي،
-// وسطر صغير بخط فاصل في الآخر. مفيش كارت أبيض — المحتوى نفسه هو البطل.
+// كارت الإعلان بأسلوب المجلات: الصورة والعنوان أولًا، ثم السعر والموقع.
 export default function AdCard({ ad }: { ad: AdCardData }) {
   const cover = parseImages(ad.images)[0];
 
@@ -48,13 +47,13 @@ export default function AdCard({ ad }: { ad: AdCardData }) {
       </div>
 
       <div className="pt-3">
-        <p className="font-display text-[21px] font-bold leading-none text-wine">
-          {formatPrice(ad.price)}
-        </p>
-
-        <h3 className="mt-1.5 line-clamp-2 text-[12.5px] leading-6 text-ink/75 transition group-hover:text-ink">
+        <h3 className="line-clamp-2 text-[15px] font-semibold leading-6 text-ink transition group-hover:text-wine">
           {ad.title}
         </h3>
+
+        <p className="mt-1 font-display text-[16px] font-bold leading-6 text-wine">
+          {formatPrice(ad.price)}
+        </p>
 
         <div className="mt-2.5 flex items-center justify-between border-t border-line pt-2 text-[10.5px] text-muted">
           <span className="flex items-center gap-1">

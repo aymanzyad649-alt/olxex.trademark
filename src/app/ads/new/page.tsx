@@ -20,10 +20,7 @@ export default async function NewAdPage() {
   return (
     <div className="mx-auto max-w-[1240px] px-5 py-8">
       <div className="border-b border-line pb-6">
-        <p className="text-[8.5px] font-bold tracking-[0.32em] text-gold" dir="ltr">
-          PLACE AN AD
-        </p>
-        <h1 className="mt-1.5 font-display text-4xl font-bold sm:text-5xl">أضف إعلانك</h1>
+        <h1 className="font-display text-4xl font-bold sm:text-5xl">أضف إعلانك</h1>
         <p className="mt-2 text-[12.5px] text-muted">
           كل ما تكتب تفاصيل أوضح وصور أحسن، كل ما تبيع أسرع.
         </p>
@@ -36,10 +33,7 @@ export default async function NewAdPage() {
 
         <aside className="space-y-5">
           <div className="border-t border-ink pt-4">
-            <div className="flex items-baseline gap-3">
-              <span className="font-display text-sm font-bold text-gold" dir="ltr">01</span>
-              <h2 className="font-display text-xl font-bold">نصائح لإعلان ناجح</h2>
-            </div>
+            <h2 className="font-display text-xl font-bold">نصائح لإعلان ناجح</h2>
 
             <ul className="mt-3 space-y-3 text-[12px] leading-6 text-ink/65">
               <li className="flex gap-2.5">

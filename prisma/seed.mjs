@@ -5,11 +5,12 @@
 
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { pathToFileURL } from "node:url";
 
 const prisma = new PrismaClient();
 
 // التصنيفات الأساسية. الـ slug هو اللي بيستخدم في فلتر البحث.
-const categories = [
+export const categories = [
   { name: "سيارات", slug: "cars", icon: "🚗" },
   { name: "عقارات", slug: "real-estate", icon: "🏠" },
   { name: "موبايلات وتابلت", slug: "mobiles", icon: "📱" },
@@ -25,144 +26,138 @@ const categories = [
 ];
 
 // الإعلانات التجريبية. أي إعلان بنحدد تصنيفه بالـ slug ورقم صاحبه.
-const ads = [
+export const ads = [
   {
     title: "آيفون 15 برو - 256 جيجا - حالة ممتازة",
     description:
-      "آيفون 15 برو لون تيتانيوم، 256 جيجا، البطارية 92%، معاه الكرتونة والشاحن الأصلي. الجهاز مفيش فيه أي خدش ومستخدمش أكتر من 6 شهور.",
-    price: 3800,
-    city: "الرياض",
+      "آيفون 15 برو لون تيتانيوم، 256 جيجا، البطارية 92%، معاه العلبة والشاحن الأصلي. الجهاز بحالة ممتازة والمعاينة متاحة في القاهرة.",
+    price: 40000,
+    city: "القاهرة",
     categorySlug: "mobiles",
     seller: "demo",
     daysAgo: 0,
-    images: [
-      "https://picsum.photos/seed/iphone15/800/600",
-      "https://picsum.photos/seed/iphone15b/800/600",
-    ],
+    images: ["/images/listings/iphone-15-pro.jpg"],
   },
   {
     title: "تويوتا كامري 2021 فل كامل",
     description:
-      "كامري 2021 ماشية 68 ألف كم، صيانة دورية في الوكالة، فتحة سقف، شاشة، كاميرا خلفية. السيارة نظيفة جدًا والفحص متاح.",
-    price: 78000,
-    city: "جدة",
+      "كامري 2021 ماشية 68 ألف كم، صيانة دورية، فتحة سقف، شاشة وكاميرا خلفية. العربية بحالة ممتازة والفحص متاح في الإسكندرية.",
+    price: 1650000,
+    city: "الإسكندرية",
     categorySlug: "cars",
     seller: "sara",
     daysAgo: 1,
-    images: ["https://picsum.photos/seed/camry2021/800/600"],
+    images: ["/images/listings/toyota-camry-2021.jpg"],
   },
   {
     title: "شقة مفروشة للإيجار الشهري",
     description:
-      "شقة غرفتين وصالة في حي الورود، مفروشة بالكامل، قريبة من الخدمات والمواصلات. الإيجار شامل الكهرباء والمياه.",
-    price: 2500,
-    city: "الرياض",
+      "شقة غرفتين وصالة مفروشة بالكامل، قريبة من الخدمات والمواصلات. الإيجار الشهري 18 ألف جنيه، والمعاينة في القاهرة.",
+    price: 18000,
+    city: "القاهرة",
     categorySlug: "real-estate",
     seller: "demo",
     daysAgo: 2,
-    images: [
-      "https://picsum.photos/seed/apartment1/800/600",
-      "https://picsum.photos/seed/apartment2/800/600",
-    ],
+    images: ["/images/listings/apartment.jpg"],
   },
   {
     title: "لابتوب Dell XPS 13 - i7 الجيل 12",
     description:
-      "لابتوب خفيف ومناسب للشغل والدراسة، معالج i7، رام 16 جيجا، SSD 512. البطارية بتقعد حوالي 8 ساعات. معاه الشاحن الأصلي.",
-    price: 3200,
-    city: "الدمام",
+      "لابتوب خفيف مناسب للشغل والدراسة، معالج i7 ورام 16 جيجا وSSD بسعة 512 جيجا. البطارية حالتها جيدة ومعاه الشاحن الأصلي.",
+    price: 42000,
+    city: "الجيزة",
     categorySlug: "electronics",
     seller: "sara",
     daysAgo: 3,
-    images: ["https://picsum.photos/seed/dellxps/800/600"],
+    images: ["/images/listings/dell-xps.jpg"],
   },
   {
     title: "طقم كنب 7 مقاعد - جلد",
     description:
-      "طقم كنب جلد لون بني، 7 مقاعد، استخدام سنة واحدة بس، حالة ممتازة. البيع بسبب النقل لبيت أصغر.",
-    price: 1800,
-    city: "مكة",
+      "كنبة مخملية خضراء بثلاثة مقاعد، استعمال سنة وحالتها ممتازة. البيع بسبب تغيير الأثاث، والمعاينة في الجيزة.",
+    price: 28000,
+    city: "الجيزة",
     categorySlug: "furniture",
     seller: "demo",
     daysAgo: 4,
-    images: ["https://picsum.photos/seed/sofa7/800/600"],
+    images: ["/images/listings/sofa.jpg"],
   },
   {
     title: "ساعة أبل Watch Series 9 - 45mm",
     description:
-      "ساعة أبل الجيل التاسع، مقاس 45، لون أسود، معاها شاحن أصلي وسوار إضافي. البطارية ممتازة ومفيش أي خدوش.",
-    price: 1200,
-    city: "الخبر",
+      "ساعة Apple Watch بحالة ممتازة، معها الشاحن والسوار الأصلي. شغالة بكفاءة والمعاينة في القاهرة.",
+    price: 12000,
+    city: "القاهرة",
     categorySlug: "electronics",
     seller: "sara",
     daysAgo: 5,
-    images: ["https://picsum.photos/seed/applewatch/800/600"],
+    images: ["/images/listings/apple-watch.jpg"],
   },
   {
     title: "بلايستيشن 5 مع 3 ألعاب",
     description:
-      "جهاز PS5 نسخة الديسك، معاه دراعين و3 ألعاب (FIFA و Spider-Man و God of War). الجهاز شغال تمام ومحافظ عليه.",
-    price: 1900,
-    city: "الرياض",
+      "جهاز PS5 نسخة الأقراص، بحالة ممتازة ومتاح للمعاينة في القاهرة. تواصل لمعرفة الملحقات والألعاب المتاحة.",
+    price: 25000,
+    city: "القاهرة",
     categorySlug: "electronics",
     seller: "demo",
     daysAgo: 6,
-    images: ["https://picsum.photos/seed/ps5/800/600"],
+    images: ["/images/listings/ps5.jpg"],
   },
   {
     title: "دراجة هوائية جبلية 27 سرعة",
     description:
-      "دراجة جبلية مقاس 26، 27 سرعة، فرامل ديسك، مناسبة للطرق الوعرة. مستخدمة استخدام خفيف ومعاها طقم إصلاح.",
-    price: 700,
-    city: "أبها",
+      "دراجة طريق بحالة جيدة ومناسبة للمشاوير اليومية. المعاينة والاستلام في الإسكندرية.",
+    price: 6000,
+    city: "الإسكندرية",
     categorySlug: "sports",
     seller: "sara",
     daysAgo: 7,
-    images: ["https://picsum.photos/seed/bike27/800/600"],
+    images: ["/images/listings/bicycle.jpg"],
   },
   {
     title: "غسالة LG أوتوماتيك 8 كيلو",
     description:
-      "غسالة LG أوتوماتيك سعة 8 كيلو، تعمل بكفاءة عالية، سبب البيع تغيير الأثاث. متاح معاينة قبل الشراء.",
-    price: 1400,
-    city: "تبوك",
+      "غسالة أوتوماتيك بحالة جيدة وتعمل بكفاءة. البيع بسبب تغيير الأثاث، والمعاينة متاحة قبل الشراء.",
+    price: 15000,
+    city: "القليوبية",
     categorySlug: "appliances",
     seller: "demo",
     daysAgo: 9,
-    images: ["https://picsum.photos/seed/lgwasher/800/600"],
+    images: ["/images/listings/washing-machine.jpg"],
   },
   {
     title: "تصميم شعار احترافي لشركتك",
     description:
-      "خدمة تصميم شعار احترافي مع 3 مقترحات وتعديلات غير محدودة. التسليم خلال 48 ساعة بصيغ PNG و SVG و PDF.",
-    price: 300,
-    city: "الرياض",
+      "خدمة تصميم هوية بصرية وشعار، تشمل 3 مقترحات وملفات PNG وSVG وPDF. تواصل لمعرفة تفاصيل التنفيذ.",
+    price: 1500,
+    city: "القاهرة",
     categorySlug: "services",
     seller: "sara",
     daysAgo: 10,
-    images: ["https://picsum.photos/seed/logodesign/800/600"],
+    images: ["/images/listings/graphic-design.jpg"],
   },
   {
     title: "جاكيت شتوي جديد مقاس L",
     description:
-      "جاكيت شتوي جديد بالماركة، مقاس L، لون كحلي، لسه في الكيس. مناسب للجو البارد والرحلات.",
-    price: 150,
-    city: "بريدة",
+      "جاكيت جلد أسود مقاس L، بحالة ممتازة. المعاينة والاستلام في القاهرة.",
+    price: 2500,
+    city: "القاهرة",
     categorySlug: "fashion",
     seller: "demo",
     daysAgo: 12,
-    images: ["https://picsum.photos/seed/jacketl/800/600"],
+    images: ["/images/listings/leather-jacket.jpg"],
   },
   {
     title: "عربة أطفال جديدة قابلة للطي",
     description:
-      "عربة أطفال خفيفة قابلة للطي، فيها سلة تخزين ومسند للرجلين. جديدة ومستخدمتش، مناسبة من عمر 6 شهور.",
-    price: 450,
-    city: "المدينة",
+      "عربة أطفال خفيفة قابلة للطي وبها سلة تخزين. مستعملة بحالة جيدة، والمعاينة في القاهرة.",
+    price: 5000,
+    city: "القاهرة",
     categorySlug: "kids",
     seller: "sara",
     daysAgo: 14,
-    images: ["https://picsum.photos/seed/stroller/800/600"],
+    images: ["/images/listings/baby-stroller.jpg"],
   },
 ];
 
@@ -190,8 +185,8 @@ async function main() {
       email: "demo@olx.local",
       name: "أحمد المصري",
       password: hashedPassword,
-      city: "الرياض",
-      phone: "0555000001",
+      city: "القاهرة",
+      phone: "01010000001",
     },
   });
 
@@ -200,10 +195,10 @@ async function main() {
     update: {},
     create: {
       email: "sara@olx.local",
-      name: "سارة الحربي",
+      name: "سارة محمد",
       password: hashedPassword,
-      city: "جدة",
-      phone: "0555000002",
+      city: "الإسكندرية",
+      phone: "01010000002",
     },
   });
 
@@ -254,11 +249,13 @@ async function main() {
   console.log("حساب تجريبي: demo@olx.local / 123456");
 }
 
-main()
-  .catch((error) => {
-    console.error("فشل زرع البيانات:", error);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main()
+    .catch((error) => {
+      console.error("فشل زرع البيانات:", error);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { buildMetadata } from "@/lib/seo";
 import AdCard from "@/components/AdCard";
 import FavoriteButton from "@/components/FavoriteButton";
+import { formatNumber } from "@/lib/utils";
 
 // المفضلة مرتبطة بالمستخدم الحالي، فالصفحة لازم تتولد عند كل طلب.
 export const dynamic = "force-dynamic";
@@ -32,13 +33,10 @@ export default async function FavoritesPage() {
   return (
     <div className="mx-auto max-w-[1240px] px-5 py-8">
       <div className="border-b border-line pb-6">
-        <p className="text-[8.5px] font-bold tracking-[0.32em] text-gold" dir="ltr">
-          SAVED
-        </p>
-        <h1 className="mt-1.5 font-display text-4xl font-bold sm:text-5xl">المفضلة</h1>
+        <h1 className="font-display text-4xl font-bold sm:text-5xl">المفضلة</h1>
         <p className="mt-2 text-[12px] text-muted">
           {favorites.length > 0
-            ? `${favorites.length} إعلان محفوظ — كلهم في مكان واحد`
+            ? `${formatNumber(favorites.length)} إعلان محفوظ — كلهم في مكان واحد`
             : "الإعلانات اللي بتحبها هتظهر هنا"}
         </p>
       </div>

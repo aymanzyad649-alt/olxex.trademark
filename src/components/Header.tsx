@@ -5,8 +5,7 @@ import { firstLetter } from "@/lib/utils";
 import SearchBar from "./SearchBar";
 import LogoutButton from "./LogoutButton";
 
-// الهيدر بشكل مجلة: شريط علوي رفيع، اسم الموقع بخط سيرِف كبير،
-// بحث مربّع، وتحته شريط أقسام بخطوط ذهبية رفيعة.
+// الهيدر بشكل مجلة: اسم الموقع، البحث، أدوات المستخدم، وشريط الأقسام.
 export default async function Header() {
   // بنجيب الجلسة والأقسام في نفس الوقت عشان الصفحة تفتح أسرع.
   const [session, categories] = await Promise.all([
@@ -21,19 +20,13 @@ export default async function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur">
-      {/* شريط علوي رفيع زي المجلات */}
+      {/* المدينة الحالية */}
       <div className="hidden border-b border-line/70 sm:block">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between px-5 py-2 text-[11.5px] text-muted">
+        <div className="mx-auto max-w-[1240px] px-5 py-2 text-[11.5px] text-muted">
           <p className="flex items-center gap-2 font-semibold">
             <span className="h-1 w-1 rounded-full bg-gold" aria-hidden />
-            الرياض · نشر الإعلانات مجانًا
+            مصر · نشر الإعلانات مجانًا
           </p>
-          <div className="flex items-center gap-4 font-bold">
-            <Link href="/ads" className="transition hover:text-wine">الإعلانات</Link>
-            <Link href="/dashboard" className="transition hover:text-wine">حسابي</Link>
-            <span className="text-line" aria-hidden>|</span>
-            <span className="tracking-[0.22em] text-gold" dir="ltr">EST. 2026</span>
-          </div>
         </div>
       </div>
 
@@ -44,23 +37,20 @@ export default async function Header() {
             <span className="font-display text-[30px] font-bold text-wine transition group-hover:text-wine-dark">
               أوكليكس
             </span>
-            <span className="mt-1 text-[8.5px] font-semibold tracking-[0.32em] text-gold" dir="ltr">
-              MARKETPLACE
-            </span>
           </Link>
 
           <span className="hidden h-10 w-px bg-line lg:block" aria-hidden />
 
-          {/* المدينة الحالية (ثابتة في النسخة التجريبية) */}
+          {/* المدينة الحالية */}
           <Link
-            href="/ads?city=%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6"
+            href="/ads?city=%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9"
             className="hidden items-center gap-1.5 text-[12.5px] font-bold text-ink/60 transition hover:text-wine lg:flex"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="h-4 w-4" aria-hidden>
               <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z" />
               <circle cx="12" cy="10" r="2.5" />
             </svg>
-            الرياض
+            القاهرة
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3 w-3" aria-hidden>
               <path d="m7 10 5 5 5-5" strokeLinecap="round" />
             </svg>

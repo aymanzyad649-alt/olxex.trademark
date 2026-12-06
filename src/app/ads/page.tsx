@@ -100,10 +100,7 @@ export default async function AdsPage({ searchParams }: { searchParams: SearchPa
       {/* عنوان الصفحة */}
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <div>
-          <p className="text-[8.5px] font-bold tracking-[0.32em] text-gold" dir="ltr">
-            CATALOG
-          </p>
-          <h1 className="mt-1.5 font-display text-4xl font-bold sm:text-5xl">
+          <h1 className="font-display text-4xl font-bold sm:text-5xl">
             {activeCategory ? activeCategory.name : "الإعلانات"}{" "}
             <span className="font-sans text-sm font-normal text-muted">({ads.length})</span>
           </h1>
@@ -171,7 +168,7 @@ export default async function AdsPage({ searchParams }: { searchParams: SearchPa
                 </div>
 
                 <div>
-                  <label className={labelClass}>السعر (ر.س)</label>
+                  <label className={labelClass}>السعر (جنيه)</label>
                   <div className="flex gap-3">
                     <input type="number" name="min" defaultValue={minPrice} placeholder="من" min={0} className={inputClass} />
                     <input type="number" name="max" defaultValue={maxPrice} placeholder="إلى" min={0} className={inputClass} />

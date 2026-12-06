@@ -42,7 +42,7 @@ export function buildMetadata({
     ...(path ? { alternates: { canonical: path } } : {}),
     openGraph: {
       type: "website",
-      locale: "ar_SA",
+      locale: "ar_EG",
       siteName,
       title: fullTitle,
       description,

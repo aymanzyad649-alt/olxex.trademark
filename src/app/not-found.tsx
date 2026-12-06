@@ -12,11 +12,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center px-5 py-24 text-center">
-      <p className="text-[9px] font-bold tracking-[0.32em] text-gold" dir="ltr">
-        NOT FOUND
-      </p>
-
-      <p className="mt-4 font-display text-[110px] font-bold leading-none text-wine">404</p>
+      <p className="font-display text-[110px] font-bold leading-none text-wine">٤٠٤</p>
       <span className="mt-3 h-[2px] w-16 bg-gold" aria-hidden />
 
       <h1 className="mt-5 font-display text-3xl font-bold">الصفحة مش موجودة</h1>

@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   authors: [{ name: "أوكليكس" }],
   openGraph: {
     type: "website",
-    locale: "ar_SA",
+    locale: "ar_EG",
     siteName: "أوكليكس",
     title: "أوكليكس | بيع واشتري اللي يليق بيك",
     description:
@@ -50,7 +50,7 @@ export const viewport: Viewport = {
 // الـ layout بيلف كل صفحات الموقع: هيدر فوق، محتوى في النص، فوتر تحت.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" data-scroll-behavior="smooth">
+    <html lang="ar-EG" dir="rtl" data-scroll-behavior="smooth">
       <head>
         {/* Amiri للعناوين السيرِف + Cairo للنصوص. لو النت مقطوع بيرجع لخط النظام. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

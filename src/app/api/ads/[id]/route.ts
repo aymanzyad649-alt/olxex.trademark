@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { parseImages } from "@/lib/utils";
+import { getUploadedImagePathFromUrl, removeUploadedImage } from "@/lib/uploads";
 
 // DELETE /api/ads/[id] — حذف إعلان.
 // الـ params بقت Promise في Next 16، فبنستناها الأول.
@@ -19,7 +21,7 @@ export async function DELETE(
     // بنجيب صاحب الإعلان بس عشان نتأكد من الصلاحية.
     const ad = await prisma.ad.findUnique({
       where: { id },
-      select: { userId: true },
+      select: { userId: true, images: true },
     });
 
     if (!ad) {
@@ -31,9 +33,29 @@ export async function DELETE(
       return NextResponse.json({ error: "مش مسموح تحذف الإعلان ده" }, { status: 403 });
     }
 
+    const uploadedImages = [...new Set(parseImages(ad.images))];
     await prisma.ad.delete({ where: { id } });
 
-    return NextResponse.json({ ok: true });
+    let cleanupWarning = false;
+    for (const imageUrl of uploadedImages) {
+      const filePath = getUploadedImagePathFromUrl(imageUrl);
+      if (!filePath) continue;
+
+      try {
+        const references = await prisma.ad.count({
+          where: { images: { contains: imageUrl } },
+        });
+        if (references === 0) await removeUploadedImage(filePath);
+      } catch (error) {
+        console.error(`Failed to clean up uploaded image ${imageUrl}:`, error);
+        cleanupWarning = true;
+      }
+    }
+
+    return NextResponse.json({
+      ok: true,
+      ...(cleanupWarning && { warning: "تم حذف الإعلان، لكن تعذر حذف بعض الصور من مساحة التخزين." }),
+    });
   } catch (error) {
     console.error("DELETE /api/ads/[id]:", error);
     return NextResponse.json({ error: "حصل خطأ في الخادم" }, { status: 500 });
