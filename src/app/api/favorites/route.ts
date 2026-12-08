@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 // بنتحقق إن الطلب فيه adId صحيح.
 const bodySchema = z.object({
@@ -14,6 +15,14 @@ export async function POST(request: Request) {
   if (!session?.user?.id) {
     return NextResponse.json({ error: "لازم تسجل دخول الأول" }, { status: 401 });
   }
+
+  const rateLimitResponse = await enforceRateLimit(request, {
+    name: "favorite-toggle-user",
+    limit: 60,
+    window: "1 m",
+    identity: session.user.id,
+  });
+  if (rateLimitResponse) return rateLimitResponse;
 
   try {
     const body = await request.json();

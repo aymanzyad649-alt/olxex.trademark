@@ -5,8 +5,8 @@ import RegisterForm from "./RegisterForm";
 // ميتا صفحة التسجيل — صفحة خاصة فمش محتاجين فهرستها.
 export const metadata: Metadata = buildMetadata({
   title: "إنشاء حساب جديد",
-  description: "سجّل حساب جديد على أوكليكس مجانًا وانشر إعلاناتك في دقائق.",
-  keywords: ["تسجيل", "حساب جديد", "أوكليكس"],
+  description: "سجّل حساب جديد على أليكس مجانًا وانشر إعلاناتك في دقائق.",
+  keywords: ["تسجيل", "حساب جديد", "أليكس"],
   noIndex: true,
 });
 

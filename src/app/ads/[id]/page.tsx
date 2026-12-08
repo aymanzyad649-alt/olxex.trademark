@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!ad) {
     return buildMetadata({
       title: "الإعلان غير موجود",
-      description: "الإعلان اللي بتدور عليه مش موجود أو اتحذف من أوكليكس.",
+      description: "الإعلان اللي بتدور عليه مش موجود أو اتحذف من أليكس.",
       noIndex: true,
     });
   }

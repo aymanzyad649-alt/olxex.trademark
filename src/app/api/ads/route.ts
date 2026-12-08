@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { MAX_AD_IMAGES, MAX_AD_IMAGE_SIZE } from "@/lib/constants";
 import { removeUploadedImage, saveUploadedImage, UploadValidationError } from "@/lib/uploads";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 // قواعد التحقق من بيانات الإعلان. zod بيتأكد من الشكل والطول
 // قبل ما نوصل للداتابيز، فمبنخزّنش بيانات ناقصة أو غريبة.
@@ -25,6 +26,14 @@ export async function POST(request: Request) {
   if (!session?.user?.id) {
     return NextResponse.json({ error: "لازم تسجل دخول الأول" }, { status: 401 });
   }
+
+  const rateLimitResponse = await enforceRateLimit(request, {
+    name: "ad-create-user",
+    limit: 10,
+    window: "1 h",
+    identity: session.user.id,
+  });
+  if (rateLimitResponse) return rateLimitResponse;
 
   const contentLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(contentLength) && contentLength > maxRequestSize) {
