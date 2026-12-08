@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 // صفحة خاصة، فبنمنع جوجل من فهرستها.
 export const metadata = buildMetadata({
   title: "حسابي",
-  description: "إدارة إعلاناتك وبيانات حسابك على أوكليكس.",
+  description: "إدارة إعلاناتك وبيانات حسابك على أليكس.",
   noIndex: true,
 });
 
@@ -144,6 +144,12 @@ export default async function DashboardPage() {
                     className="text-[11px] font-semibold text-wine underline decoration-gold underline-offset-4"
                   >
                     عرض
+                  </Link>
+                  <Link
+                    href={`/ads/${ad.id}/edit`}
+                    className="text-[11px] font-semibold text-wine underline decoration-gold underline-offset-4"
+                  >
+                    تعديل
                   </Link>
                   <DeleteAdButton adId={ad.id} />
                 </div>

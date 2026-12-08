@@ -9,7 +9,7 @@ export default function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
           {/* هوية الموقع */}
           <div>
-            <p className="font-display text-3xl font-bold text-white">أوكليكس</p>
+            <p className="font-display text-3xl font-bold text-white">أليكس</p>
 
             <p className="mt-4 max-w-xs text-[12.5px] leading-7">
               منصة إعلانات مبوبة تساعدك تبيع وتشتري أي حاجة، من موبايل لحد عربية، ومن غير وسيط.
@@ -71,7 +71,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-[10.5px] sm:flex-row">
-          <p>© {new Date().getFullYear()} أوكليكس — كل الحقوق محفوظة.</p>
+          <p>© {new Date().getFullYear()} أليكس — كل الحقوق محفوظة.</p>
         </div>
       </div>
     </footer>

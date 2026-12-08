@@ -44,4 +44,7 @@ next-env.d.ts
 prisma/dev.db
 prisma/dev.db-journal
 
+# persistent local uploads
+data/
+
 /src/generated/prisma

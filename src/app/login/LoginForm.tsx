@@ -47,7 +47,7 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
   return (
     <div className="w-full max-w-md rounded-3xl border border-line border-t-2 border-t-gold bg-card p-8 shadow-[0_35px_70px_-55px_rgba(33,27,20,0.8)]">
       <div className="text-center">
-        <p className="font-display text-3xl font-bold leading-none text-wine">أوكليكس</p>
+        <p className="font-display text-3xl font-bold leading-none text-wine">أليكس</p>
       </div>
 
       <h1 className="mt-7 text-center font-display text-2xl font-bold">سجّل دخولك إلى حسابك</h1>
@@ -103,13 +103,6 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
         </Link>
       </p>
 
-      {/* بيانات الحساب التجريبي اللي بيتزرع مع المشروع */}
-      <div className="mt-6 rounded-xl border border-line bg-sand/50 p-3 text-center text-[10.5px] text-muted">
-        <p>حساب تجريبي</p>
-        <p className="mt-1 font-semibold text-ink/70" dir="ltr">
-          demo@olx.local · 123456
-        </p>
-      </div>
     </div>
   );
 }

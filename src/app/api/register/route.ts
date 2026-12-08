@@ -2,19 +2,28 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { enforceRateLimit, getClientIp } from "@/lib/rate-limit";
 
 // قواعد التحقق من بيانات التسجيل. بنستخدم zod عشان الرسائل
 // تكون واضحة ونعرف نرجّع خطأ محدد للمستخدم.
 const registerSchema = z.object({
   name: z.string().trim().min(2, "الاسم قصير جدًا").max(60),
   email: z.string().trim().toLowerCase().email("البريد الإلكتروني غير صحيح"),
-  password: z.string().min(6, "كلمة المرور لازم 6 أحرف على الأقل").max(100),
+  password: z.string().min(12, "كلمة المرور لازم 12 حرفًا على الأقل").max(100),
   city: z.string().trim().optional().default(""),
   phone: z.string().trim().optional().default(""),
 });
 
 // POST /api/register — إنشاء حساب جديد.
 export async function POST(request: Request) {
+  const rateLimitResponse = await enforceRateLimit(request, {
+    name: "register-ip",
+    limit: 5,
+    window: "1 h",
+    identity: getClientIp(request),
+  });
+  if (rateLimitResponse) return rateLimitResponse;
+
   try {
     const body = await request.json();
     const parsed = registerSchema.safeParse(body);
@@ -33,7 +42,7 @@ export async function POST(request: Request) {
     }
 
     // بنهشّ الباسورد قبل التخزين. رقم 10 هو عدد مرات التشفير (cost).
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password, 12);
 
     const user = await prisma.user.create({
       data: {

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
+import { getSafeCallbackUrl } from "@/lib/safe-callback-url";
 import LoginForm from "./LoginForm";
 
 export const metadata: Metadata = buildMetadata({
   title: "تسجيل الدخول",
-  description: "سجّل دخولك على أوكليكس وكمّل بيع وشراء من حيث ما وقفت.",
+  description: "سجّل دخولك على أليكس وكمّل بيع وشراء من حيث ما وقفت.",
   noIndex: true,
 });
 
@@ -18,8 +19,7 @@ export default async function LoginPage({
 }) {
   const { callbackUrl } = await searchParams;
 
-  // بنسمح بالروابط الداخلية بس (اللي بتبدأ بـ /) عشان نمنع أي redirect مفتوح.
-  const safeCallbackUrl = callbackUrl?.startsWith("/") ? callbackUrl : "/";
+  const safeCallbackUrl = getSafeCallbackUrl(callbackUrl);
 
   return (
     <div className="mx-auto flex w-full max-w-[1240px] flex-col items-center justify-center px-5 py-14">

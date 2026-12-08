@@ -1,0 +1,21 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/ads/[id]/edit/page": "/ads/[id]/edit",
+  "/ads/[id]/page": "/ads/[id]",
+  "/ads/new/page": "/ads/new",
+  "/ads/page": "/ads",
+  "/api/ads/[id]/route": "/api/ads/[id]",
+  "/api/ads/route": "/api/ads",
+  "/api/auth/[...nextauth]/route": "/api/auth/[...nextauth]",
+  "/api/favorites/route": "/api/favorites",
+  "/api/internal/backup/route": "/api/internal/backup",
+  "/api/register/route": "/api/register",
+  "/api/uploads/[filename]/route": "/api/uploads/[filename]",
+  "/dashboard/page": "/dashboard",
+  "/favicon.ico/route": "/favicon.ico",
+  "/favorites/page": "/favorites",
+  "/login/page": "/login",
+  "/page": "/",
+  "/register/page": "/register"
+}

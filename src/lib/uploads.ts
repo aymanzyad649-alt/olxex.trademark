@@ -1,18 +1,49 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { MAX_AD_IMAGE_SIZE } from "./constants";
 
-const uploadDirectory =
-  process.env.UPLOADS_DIR ??
-  (process.env.RAILWAY_VOLUME_MOUNT_PATH
-    ? path.join(process.env.RAILWAY_VOLUME_MOUNT_PATH, "uploads")
-    : path.join(tmpdir(), "olxex-uploads"));
-
+// ثوابت رفع الصور.
 const uploadNamePattern = /^[a-f0-9-]+\.(?:jpg|png|webp)$/;
+const uploadKeyPrefix = "uploads/";
 
 export class UploadValidationError extends Error {}
+
+// إعدادات S3 لتخزين صور الإعلانات (سحابة، مش محلي).
+function getS3Config() {
+  const bucket =
+    process.env.UPLOADS_S3_BUCKET ?? process.env.BACKUP_S3_BUCKET;
+  const region =
+    process.env.UPLOADS_S3_REGION ?? process.env.BACKUP_S3_REGION;
+  const accessKeyId =
+    process.env.UPLOADS_S3_ACCESS_KEY_ID ?? process.env.BACKUP_S3_ACCESS_KEY_ID;
+  const secretAccessKey =
+    process.env.UPLOADS_S3_SECRET_ACCESS_KEY ?? process.env.BACKUP_S3_SECRET_ACCESS_KEY;
+  const endpoint =
+    process.env.UPLOADS_S3_ENDPOINT ?? process.env.BACKUP_S3_ENDPOINT;
+  const publicUrl = process.env.UPLOADS_S3_PUBLIC_URL;
+
+  if (!bucket || !region || !accessKeyId || !secretAccessKey) {
+    return null;
+  }
+
+  return { bucket, region, accessKeyId, secretAccessKey, endpoint, publicUrl };
+}
+
+let s3Client: S3Client | null = null;
+function getS3Client(): S3Client | null {
+  const config = getS3Config();
+  if (!config) return null;
+  if (s3Client) return s3Client;
+  s3Client = new S3Client({
+    region: config.region,
+    ...(config.endpoint && { endpoint: config.endpoint, forcePathStyle: true }),
+    credentials: {
+      accessKeyId: config.accessKeyId,
+      secretAccessKey: config.secretAccessKey,
+    },
+  });
+  return s3Client;
+}
 
 function imageType(bytes: Buffer): { mime: string; extension: string } | null {
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
@@ -48,38 +79,93 @@ export async function saveUploadedImage(file: File): Promise<{ path: string; url
     throw new UploadValidationError("نوع الصورة غير مدعوم؛ استخدم JPG أو PNG أو WebP");
   }
 
-  await mkdir(uploadDirectory, { recursive: true });
-  const filename = `${randomUUID()}.${detectedType.extension}`;
-  const filePath = path.join(/*turbopackIgnore: true*/ uploadDirectory, filename);
-  await writeFile(filePath, bytes, { flag: "wx" });
+  const client = getS3Client();
+  const config = getS3Config();
+  if (!client || !config) {
+    throw new UploadValidationError("تخزين الصور (S3) غير مهيأ. اضبط UPLOADS_S3_* في .env");
+  }
 
-  return { path: filePath, url: `/api/uploads/${filename}` };
+  const filename = `${randomUUID()}.${detectedType.extension}`;
+  const key = `${uploadKeyPrefix}${filename}`;
+
+  await client.send(
+    new PutObjectCommand({
+      Bucket: config.bucket,
+      Key: key,
+      Body: bytes,
+      ContentType: detectedType.mime,
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
+  );
+
+  const url = config.publicUrl
+    ? `${config.publicUrl.replace(/\/$/, "")}/${key}`
+    : `/api/uploads/${filename}`;
+
+  return { path: key, url };
 }
 
-export async function removeUploadedImage(filePath: string): Promise<void> {
+export async function removeUploadedImage(keyOrUrl: string): Promise<void> {
+  const client = getS3Client();
+  const config = getS3Config();
+  if (!client || !config) return;
+
+  // استخرج الـ key من URL أو path
+  let key = keyOrUrl;
+  const prefix = "/api/uploads/";
+  if (key.startsWith(prefix)) {
+    key = `${uploadKeyPrefix}${key.slice(prefix.length)}`;
+  } else if (config.publicUrl && key.startsWith(config.publicUrl)) {
+    key = key.slice(config.publicUrl.replace(/\/$/, "").length + 1);
+  }
+
   try {
-    await unlink(filePath);
-  } catch (error) {
-    if (
-      typeof error !== "object" ||
-      error === null ||
-      !("code" in error) ||
-      error.code !== "ENOENT"
-    ) {
-      throw error;
-    }
+    await client.send(new DeleteObjectCommand({ Bucket: config.bucket, Key: key }));
+  } catch {
+    // ignore
   }
 }
 
-export function getUploadedImagePath(filename: string): string | null {
+export function getUploadedImageKey(filename: string): string | null {
   if (!uploadNamePattern.test(filename)) return null;
-  return path.join(/*turbopackIgnore: true*/ uploadDirectory, filename);
+  return `${uploadKeyPrefix}${filename}`;
 }
 
-export function getUploadedImagePathFromUrl(url: string): string | null {
+export function getUploadedImageKeyFromUrl(url: string): string | null {
   const prefix = "/api/uploads/";
-  if (!url.startsWith(prefix)) return null;
-  return getUploadedImagePath(url.slice(prefix.length));
+  if (url.startsWith(prefix)) {
+    const filename = url.slice(prefix.length);
+    if (!uploadNamePattern.test(filename)) return null;
+    return `${uploadKeyPrefix}${filename}`;
+  }
+  const config = getS3Config();
+  if (config?.publicUrl && url.startsWith(config.publicUrl)) {
+    return url.slice(config.publicUrl.replace(/\/$/, "").length + 1);
+  }
+  return null;
 }
 
-export { uploadDirectory };
+export async function fetchUploadedImageFromS3(
+  filename: string,
+): Promise<{ body: ReadableStream; contentType: string; cacheControl: string } | null> {
+  const client = getS3Client();
+  const config = getS3Config();
+  if (!client || !config) return null;
+  if (!uploadNamePattern.test(filename)) return null;
+
+  const key = `${uploadKeyPrefix}${filename}`;
+  try {
+    const response = await client.send(new GetObjectCommand({ Bucket: config.bucket, Key: key }));
+    if (!response.Body) return null;
+    return {
+      body: response.Body.transformToWebStream(),
+      contentType: response.ContentType ?? "application/octet-stream",
+      cacheControl: response.CacheControl ?? "public, max-age=31536000, immutable",
+    };
+  } catch {
+    return null;
+  }
+}
+
+// compat: uploadDirectory string (used by backup.ts if still referenced)
+export const uploadDirectory = process.env.UPLOADS_DIR ?? "./data/uploads";

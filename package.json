@@ -9,19 +9,30 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test": "vitest run",
+    "backup:trigger": "node scripts/trigger-backup.mjs",
+    "db:restore": "node scripts/restore-backup.mjs",
     "lint": "eslint",
     "db:seed": "node prisma/seed.mjs",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "build:opennext": "opennextjs-cloudflare build",
+    "preview:opennext": "opennextjs-cloudflare preview"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/lib-storage": "^3.1185.0",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
     "bcryptjs": "^3.0.3",
     "next": "16.5.0",
     "next-auth": "^5.0.0-beta.32",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "tar": "^8.1.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.20",
     "@prisma/client": "^6.19.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
@@ -31,6 +42,12 @@
     "eslint-config-next": "16.5.0",
     "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.171.0"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.2",
+    "effect": "3.22.1"
   }
 }
