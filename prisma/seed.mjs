@@ -175,6 +175,11 @@ async function main() {
   // Map عشان نوصل للتصنيف بالـ slug بسرعة.
   const categoryBySlug = new Map(savedCategories.map((category) => [category.slug, category]));
 
+  if (process.env.NODE_ENV === "production") {
+    console.log("Production seed created categories only; demo users and ads were skipped.");
+    return;
+  }
+
   // 2) حسابين تجريبيين. الباسورد واحد للاتنين: 123456
   const hashedPassword = await bcrypt.hash("123456", 10);
 

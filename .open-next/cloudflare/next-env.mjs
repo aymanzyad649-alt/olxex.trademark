@@ -1,0 +1,3 @@
+export const production = {"DATABASE_URL":"file:./dev.db","AUTH_SECRET":"dev-secret-change-me-in-prod-32chars!!","NEXTAUTH_SECRET":"dev-secret-change-me-in-prod-32chars!!","AUTH_URL":"http://localhost:3200","NEXTAUTH_URL":"http://localhost:3200"};
+export const development = {"DATABASE_URL":"file:./dev.db","AUTH_SECRET":"dev-secret-change-me-in-prod-32chars!!","NEXTAUTH_SECRET":"dev-secret-change-me-in-prod-32chars!!","AUTH_URL":"http://localhost:3200","NEXTAUTH_URL":"http://localhost:3200"};
+export const test = {"DATABASE_URL":"file:./dev.db","AUTH_SECRET":"dev-secret-change-me-in-prod-32chars!!","NEXTAUTH_SECRET":"dev-secret-change-me-in-prod-32chars!!","AUTH_URL":"http://localhost:3200","NEXTAUTH_URL":"http://localhost:3200"};

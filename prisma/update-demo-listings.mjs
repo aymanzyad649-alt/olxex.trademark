@@ -4,6 +4,11 @@ import { ads } from "./seed.mjs";
 const prisma = new PrismaClient();
 
 async function main() {
+  if (process.env.NODE_ENV === "production") {
+    console.log("Skipping demo listing updates in production.");
+    return;
+  }
+
   const [demoUser, saraUser] = await Promise.all([
     prisma.user.findUnique({ where: { email: "demo@olx.local" } }),
     prisma.user.findUnique({ where: { email: "sara@olx.local" } }),
