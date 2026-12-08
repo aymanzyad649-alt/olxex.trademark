@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 
 const BASE_URL = "https://olxex-production.up.railway.app";
 
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // الجلب من الداتابيز: الإعلانات الموجودة + التصنيفات
   const [ads, categories] = await Promise.all([
