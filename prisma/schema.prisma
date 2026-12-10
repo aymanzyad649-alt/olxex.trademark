@@ -12,16 +12,35 @@ datasource db {
 
 // المستخدم: أي شخص بيعمل حساب عشان ينشر إعلانات أو يحفظ إعلانات في المفضلة.
 model User {
-  id        String   @id @default(cuid()) // معرّف فريد بيتولد تلقائيًا
-  email     String   @unique // البريد الإلكتروني وبيستخدم في تسجيل الدخول
-  name      String
-  password  String // بنخزّن الهاش مش الباسورد الأصلي
-  phone     String? // اختياري
-  city      String? // اختياري
-  createdAt DateTime @default(now())
+  id            String    @id @default(cuid()) // معرّف فريد بيتولد تلقائيًا
+  email         String    @unique // البريد الإلكتروني وبيستخدم في تسجيل الدخول
+  name          String
+  password      String // بنخزّن الهاش مش الباسورد الأصلي
+  phone         String? // اختياري
+  city          String? // اختياري
+  emailVerified DateTime? // تاريخ تفعيل البريد الإلكتروني برمز التحقق لمرة واحدة
+  createdAt     DateTime  @default(now())
 
-  ads       Ad[] // الإعلانات اللي المستخدم ده ناشرها
-  favorites Favorite[] // الإعلانات اللي حفظها
+  ads               Ad[] // الإعلانات اللي المستخدم ده ناشرها
+  favorites         Favorite[] // الإعلانات اللي حفظها
+  verificationCodes EmailVerificationCode[]
+}
+
+// رمز التحقق لمرة واحدة لتأكيد البريد الإلكتروني عند التسجيل لأول مرة.
+model EmailVerificationCode {
+  id         String    @id @default(cuid())
+  email      String
+  codeHash   String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email])
+  @@index([userId])
 }
 
 // التصنيف: زي سيارات، عقارات، موبايلات... وبيستخدم في الفلترة.

@@ -9,6 +9,7 @@ import CategoryNav from "./CategoryNav";
 import MobileMenu from "./MobileMenu";
 import LogoutButton from "./LogoutButton";
 import ScrollShadow from "./ScrollShadow";
+import ThemeToggle from "./ThemeToggle";
 
 // هيدر بنمط دوبيزل: سطر رئيسي (لوجو + مكان + بحث + بيع + حساب)
 // وتحته شريط أقسام، وبيفضل ثابت فوق مع ظل خفيف عند السكرول.
@@ -56,6 +57,7 @@ export default async function Header() {
           </div>
 
           <div className="ms-auto flex items-center gap-1.5 sm:gap-2">
+            <ThemeToggle />
             <Link
               href="/favorites"
               aria-label="المفضلة"

@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 // لون شريط المتصفح على الموبايل + إجبار الوضع الفاتح.
 export const viewport: Viewport = {
   themeColor: "#f5efe4",
-  colorScheme: "light",
+  colorScheme: "light dark",
 };
 
 // الـ layout بيلف كل صفحات الموقع: هيدر فوق، محتوى في النص، فوتر تحت.
@@ -54,6 +54,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar-EG" dir="rtl" data-scroll-behavior="smooth">
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var saved=localStorage.getItem("theme");var theme=saved==="dark"||saved==="light"?saved:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=theme;}catch(e){}})();`,
+          }}
+        />
         {/* Amiri للعناوين السيرِف + Cairo للنصوص. لو النت مقطوع بيرجع لخط النظام. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

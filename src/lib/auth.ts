@@ -1,9 +1,13 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
 import { isDemoAccountDisabled } from "./demo-account-policy";
 import { authConfig } from "@/auth.config";
+
+class EmailNotVerifiedError extends CredentialsSignin {
+  code = "email_not_verified";
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
@@ -25,6 +29,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         const validPassword = await bcrypt.compare(password, user.password);
         if (!validPassword) return null;
+
+        if (!user.emailVerified) {
+          throw new EmailNotVerifiedError();
+        }
 
         return { id: user.id, name: user.name, email: user.email };
       },

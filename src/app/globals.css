@@ -19,6 +19,27 @@
   --ring: rgba(109, 31, 43, 0.14);
 }
 
+html[data-theme="dark"] {
+  --paper: #171315;
+  --card: #21191b;
+  --ink: #f5efe4;
+  --muted: #b9aea4;
+  --line: #3b3032;
+  --wine: #a94d5a;
+  --wine-dark: #823844;
+  --gold: #d1aa62;
+  --gold-soft: #50402a;
+  --sand: #33272a;
+  --deep: #100d0e;
+  --danger: #ef6a75;
+  --ring: rgba(169, 77, 90, 0.22);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-card: var(--card);
