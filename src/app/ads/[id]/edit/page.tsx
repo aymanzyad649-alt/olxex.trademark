@@ -8,7 +8,7 @@ import { buildMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = buildMetadata({
   title: "تعديل الإعلان",
-  description: "عدّل تفاصيل إعلانك على أليكس.",
+  description: "عدّل تفاصيل إعلانك على أوكليكس.",
   noIndex: true,
 });
 

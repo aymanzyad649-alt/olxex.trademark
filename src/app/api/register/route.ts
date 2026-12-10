@@ -25,7 +25,12 @@ export async function POST(request: Request) {
   if (rateLimitResponse) return rateLimitResponse;
 
   try {
-    const body = await request.json();
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "بيانات الطلب غير صالحة." }, { status: 400 });
+    }
     const parsed = registerSchema.safeParse(body);
 
     if (!parsed.success) {

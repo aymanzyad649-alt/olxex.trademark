@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { MAX_AD_IMAGE_SIZE } from "./constants";
 
@@ -81,12 +83,14 @@ export async function saveUploadedImage(file: File): Promise<{ path: string; url
 
   const client = getS3Client();
   const config = getS3Config();
-  if (!client || !config) {
-    throw new UploadValidationError("تخزين الصور (S3) غير مهيأ. اضبط UPLOADS_S3_* في .env");
-  }
-
   const filename = `${randomUUID()}.${detectedType.extension}`;
   const key = `${uploadKeyPrefix}${filename}`;
+
+  if (!client || !config) {
+    await mkdir(uploadDirectory, { recursive: true });
+    await writeFile(path.join(/*turbopackIgnore: true*/ uploadDirectory, filename), bytes, { flag: "wx" });
+    return { path: key, url: `/api/uploads/${filename}` };
+  }
 
   await client.send(
     new PutObjectCommand({
@@ -108,15 +112,25 @@ export async function saveUploadedImage(file: File): Promise<{ path: string; url
 export async function removeUploadedImage(keyOrUrl: string): Promise<void> {
   const client = getS3Client();
   const config = getS3Config();
-  if (!client || !config) return;
 
   // استخرج الـ key من URL أو path
   let key = keyOrUrl;
   const prefix = "/api/uploads/";
   if (key.startsWith(prefix)) {
     key = `${uploadKeyPrefix}${key.slice(prefix.length)}`;
-  } else if (config.publicUrl && key.startsWith(config.publicUrl)) {
+  } else if (config?.publicUrl && key.startsWith(config.publicUrl)) {
     key = key.slice(config.publicUrl.replace(/\/$/, "").length + 1);
+  }
+
+  if (!client || !config) {
+    const filename = key.startsWith(uploadKeyPrefix) ? key.slice(uploadKeyPrefix.length) : "";
+    if (!uploadNamePattern.test(filename)) return;
+    try {
+      await unlink(path.join(/*turbopackIgnore: true*/ uploadDirectory, filename));
+    } catch {
+      // ignore missing local files
+    }
+    return;
   }
 
   try {
@@ -150,8 +164,26 @@ export async function fetchUploadedImageFromS3(
 ): Promise<{ body: ReadableStream; contentType: string; cacheControl: string } | null> {
   const client = getS3Client();
   const config = getS3Config();
-  if (!client || !config) return null;
   if (!uploadNamePattern.test(filename)) return null;
+
+  if (!client || !config) {
+    try {
+      const bytes = await readFile(path.join(/*turbopackIgnore: true*/ uploadDirectory, filename));
+      const extension = path.extname(filename).toLowerCase();
+      const contentType = extension === ".jpg"
+        ? "image/jpeg"
+        : extension === ".png"
+          ? "image/png"
+          : "image/webp";
+      return {
+        body: new Blob([bytes]).stream(),
+        contentType,
+        cacheControl: "public, max-age=31536000, immutable",
+      };
+    } catch {
+      return null;
+    }
+  }
 
   const key = `${uploadKeyPrefix}${filename}`;
   try {

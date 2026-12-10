@@ -91,6 +91,7 @@ export async function createBackupArchive(options: {
   try {
     const sourceUploads = options.uploadsPath ?? (process.env.UPLOADS_DIR ?? "./data/uploads");
     if (process.env.NODE_ENV === "production") {
+      await mkdir(sourceUploads, { recursive: true });
       const sourceStats = await stat(/*turbopackIgnore: true*/ sourceUploads);
       if (!sourceStats.isDirectory()) {
         throw new Error("Production image storage must be an accessible directory.");
@@ -141,6 +142,24 @@ function requiredEnvironmentValue(name: string): string {
 }
 
 export async function createAndUploadBackup(): Promise<{ key: string }> {
+  const localBackupDirectory = process.env.BACKUP_LOCAL_DIR;
+  if (localBackupDirectory) {
+    const archive = await createBackupArchive();
+    try {
+      await mkdir(localBackupDirectory, { recursive: true });
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const key = `daily/${timestamp}-${randomUUID()}`;
+      const archiveDestination = path.join(localBackupDirectory, `${key}.tar.gz`);
+      const manifestDestination = path.join(localBackupDirectory, `${key}.tar.gz.manifest.json`);
+      await mkdir(path.dirname(archiveDestination), { recursive: true });
+      await copyFile(archive.archivePath, archiveDestination);
+      await copyFile(archive.manifestPath, manifestDestination);
+      return { key };
+    } finally {
+      await archive.cleanup();
+    }
+  }
+
   const bucket = requiredEnvironmentValue("BACKUP_S3_BUCKET");
   const region = requiredEnvironmentValue("BACKUP_S3_REGION");
   const accessKeyId = requiredEnvironmentValue("BACKUP_S3_ACCESS_KEY_ID");

@@ -2,9 +2,11 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import MobileTabBar from "@/components/MobileTabBar";
 import SessionProvider from "@/components/SessionProvider";
-import MouseTrail from "@/components/MouseTrail";
 import GoogleTagManager from "@/components/GoogleTagManager";
+import JsonLd from "@/components/JsonLd";
+import { siteJsonLd } from "@/lib/structured-data";
 
 // بيانات الموقع الأساسية: العنوان الافتراضي، القالب اللي بيضاف لاسم كل صفحة،
 // والوصف والكلمات المفتاحية اللي بتظهر في محركات البحث.
@@ -12,26 +14,26 @@ export const metadata: Metadata = {
   // اللينك الأساسي اللي بيتستخدم في بناء روابط الميتا والصور.
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3200"),
   title: {
-    default: "أليكس | بيع واشتري اللي يليق بيك",
-    template: "%s | أليكس",
+    default: "أوكليكس | بيع واشتري اللي يليق بيك",
+    template: "%s | أوكليكس",
   },
   description:
     "منصة إعلانات مبوبة للبيع والشراء: سيارات، عقارات، موبايلات، أثاث وأكتر — بيع واشتري اللي يليق بيك.",
-  applicationName: "أليكس",
+  applicationName: "أوكليكس",
   category: "marketplace",
-  keywords: ["إعلانات مبوبة", "بيع وشراء", "سيارات", "عقارات", "موبايلات", "أثاث", "أليكس"],
-  authors: [{ name: "أليكس" }],
+  keywords: ["إعلانات مبوبة", "بيع وشراء", "سيارات", "عقارات", "موبايلات", "أثاث", "أوكليكس"],
+  authors: [{ name: "أوكليكس" }],
   openGraph: {
     type: "website",
     locale: "ar_EG",
-    siteName: "أليكس",
-    title: "أليكس | بيع واشتري اللي يليق بيك",
+    siteName: "أوكليكس",
+    title: "أوكليكس | بيع واشتري اللي يليق بيك",
     description:
       "منصة إعلانات مبوبة للبيع والشراء: سيارات، عقارات، موبايلات، أثاث وأكتر — بيع واشتري اللي يليق بيك.",
   },
   twitter: {
     card: "summary",
-    title: "أليكس | بيع واشتري اللي يليق بيك",
+    title: "أوكليكس | بيع واشتري اللي يليق بيك",
     description:
       "منصة إعلانات مبوبة للبيع والشراء: سيارات، عقارات، موبايلات، أثاث وأكتر — بيع واشتري اللي يليق بيك.",
   },
@@ -63,12 +65,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="flex min-h-screen flex-col bg-paper text-ink antialiased selection:bg-gold-soft selection:text-ink">
         <GoogleTagManager containerId={process.env.NEXT_PUBLIC_GTM_ID} />
+        <JsonLd data={siteJsonLd()} />
         <SessionProvider>
-          {/* مؤشر الماوس المخصص + بتلات الورد */}
-          <MouseTrail />
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
+          <MobileTabBar />
         </SessionProvider>
       </body>
     </html>

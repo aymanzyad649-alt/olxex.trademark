@@ -4,7 +4,7 @@ import Link from "next/link";
 // ميتا صفحة 404. Next بيضيف noindex تلقائيًا لصفحات 404 كمان.
 export const metadata: Metadata = {
   title: "الصفحة مش موجودة",
-  description: "الرابط اللي بتدور عليه مش موجود. ارجع للرئيسية أو تصفّح كل الإعلانات على أليكس.",
+  description: "الرابط اللي بتدور عليه مش موجود. ارجع للرئيسية أو تصفّح كل الإعلانات على أوكليكس.",
   robots: { index: false, follow: false },
 };
 

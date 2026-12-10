@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 // صفحة خاصة، فبنمنع جوجل من فهرستها.
 export const metadata = buildMetadata({
   title: "المفضلة",
-  description: "كل الإعلانات اللي حفظتها على أليكس في مكان واحد.",
+  description: "كل الإعلانات اللي حفظتها على أوكليكس في مكان واحد.",
   noIndex: true,
 });
 
@@ -60,7 +60,7 @@ export default async function FavoritesPage() {
         <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
           {favorites.map((favorite) => (
             <div key={favorite.id} className="flex flex-col gap-3">
-              <AdCard ad={favorite.ad} />
+              <AdCard ad={favorite.ad} favorited />
               <FavoriteButton adId={favorite.ad.id} initialFavorited showLabel />
             </div>
           ))}

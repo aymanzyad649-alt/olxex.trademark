@@ -12,8 +12,56 @@ type RateLimitPolicy = {
 };
 
 const limiters = new Map<string, Ratelimit>();
+const localLimiters = new Map<string, { count: number; reset: number }>();
 let redis: Redis | null = null;
 let missingConfigurationLogged = false;
+
+function windowMilliseconds(window: RateLimitPolicy["window"]): number {
+  if (window === "1 m") return 60_000;
+  if (window === "15 m") return 15 * 60_000;
+  return 60 * 60_000;
+}
+
+function enforceLocalRateLimit(
+  identity: string,
+  secret: string,
+  policy: RateLimitPolicy,
+): NextResponse | null {
+  const now = Date.now();
+  const reset = now + windowMilliseconds(policy.window);
+  const identifier = createHmac("sha256", secret)
+    .update(`${policy.name}:${identity}`)
+    .digest("hex");
+  const key = `${policy.name}:${identifier}`;
+  const current = localLimiters.get(key);
+  const entry = !current || current.reset <= now
+    ? { count: 0, reset }
+    : current;
+
+  if (localLimiters.size > 10_000) {
+    for (const [entryKey, value] of localLimiters) {
+      if (value.reset <= now) localLimiters.delete(entryKey);
+    }
+  }
+
+  entry.count += 1;
+  localLimiters.set(key, entry);
+  if (entry.count <= policy.limit) return null;
+
+  const retryAfter = Math.max(1, Math.ceil((entry.reset - now) / 1000));
+  return NextResponse.json(
+    { error: "Ø¹Ø¯Ø¯ Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø§Øª ÙƒØ¨ÙŠØ±Ø› Ø§Ù†ØªØ¸Ø± Ù‚Ù„ÙŠÙ„Ù‹Ø§ Ø«Ù… Ø£Ø¹Ø¯ Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø©." },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(retryAfter),
+        "RateLimit-Limit": String(policy.limit),
+        "RateLimit-Remaining": "0",
+        "RateLimit-Reset": String(Math.ceil(entry.reset / 1000)),
+      },
+    },
+  );
+}
 
 export function getClientIp(request: Request): string | null {
   const rawTrustedProxyHops = process.env.TRUSTED_PROXY_HOPS;
@@ -22,15 +70,28 @@ export function getClientIp(request: Request): string | null {
   const trustedProxyHops = Number(rawTrustedProxyHops);
   if (!Number.isSafeInteger(trustedProxyHops)) return null;
 
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp && isIP(realIp)) return realIp;
+
   const forwarded = request.headers.get("x-forwarded-for");
-  if (!forwarded) return null;
+  if (!forwarded) {
+    // @ts-expect-error - request.ip is provided by the hosting runtime
+    const directIp = request.ip;
+    return directIp && isIP(directIp) ? directIp : null;
+  }
 
   const chain = forwarded.split(",").map((address) => address.trim());
   const clientIndex = chain.length - trustedProxyHops;
   if (clientIndex < 0) return null;
 
   const candidate = chain[clientIndex];
-  return isIP(candidate) ? candidate : null;
+  if (isIP(candidate)) return candidate;
+
+  // Next/Railway exposes the connection address at runtime even when proxy
+  // headers are not copied onto the Web Request object.
+  // @ts-expect-error - request.ip is provided by the hosting runtime
+  const directIp = request.ip;
+  return directIp && isIP(directIp) ? directIp : null;
 }
 
 export async function getCredentialEmail(request: Request): Promise<string | null> {
@@ -99,7 +160,7 @@ export async function enforceRateLimit(
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
 
-  if (!url || !token || !secret || secret.length < 32 || !identity) {
+  if (!secret || secret.length < 32 || !identity) {
     if (process.env.NODE_ENV !== "production") {
       if (!missingConfigurationLogged) {
         console.warn("Rate limiting is bypassed locally until Upstash and AUTH_SECRET are configured.");
@@ -108,12 +169,10 @@ export async function enforceRateLimit(
       return null;
     }
 
-    if (!missingConfigurationLogged) {
-      console.error("Rate limiting is unavailable: configure Upstash credentials, AUTH_SECRET, and a trusted client IP.");
-      missingConfigurationLogged = true;
-    }
     return unavailableResponse();
   }
+
+  if (!url || !token) return enforceLocalRateLimit(identity, secret, policy);
 
   const identifier = createHmac("sha256", secret)
     .update(`${policy.name}:${identity}`)

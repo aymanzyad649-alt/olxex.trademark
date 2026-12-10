@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 // صفحة خاصة، فبنمنع جوجل من فهرستها.
 export const metadata = buildMetadata({
   title: "حسابي",
-  description: "إدارة إعلاناتك وبيانات حسابك على أليكس.",
+  description: "إدارة إعلاناتك وبيانات حسابك على أوكليكس.",
   noIndex: true,
 });
 
