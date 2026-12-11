@@ -3,6 +3,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileTabBar from "@/components/MobileTabBar";
+import BackToTop from "@/components/BackToTop";
 import SessionProvider from "@/components/SessionProvider";
 import GoogleTagManager from "@/components/GoogleTagManager";
 import JsonLd from "@/components/JsonLd";
@@ -52,7 +53,7 @@ export const viewport: Viewport = {
 // الـ layout بيلف كل صفحات الموقع: هيدر فوق، محتوى في النص، فوتر تحت.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar-EG" dir="rtl" data-scroll-behavior="smooth">
+    <html lang="ar-EG" dir="rtl" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="flex-1">{children}</main>
           <Footer />
           <MobileTabBar />
+          <BackToTop />
         </SessionProvider>
       </body>
     </html>

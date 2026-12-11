@@ -97,7 +97,7 @@ export default async function AdDetailsPage({ params }: Props) {
   const whatsappNumber = ad.user.phone ? toWhatsAppPhone(ad.user.phone) : "";
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-6 sm:px-5 sm:py-8">
+    <div className="mx-auto max-w-[1240px] px-4 pb-28 pt-6 sm:px-5 sm:py-8 md:pb-8">
       {/* بيانات منظمة للإعلان: بتساعد جوجل يعرض السعر والحالة في النتائج */}
       {adJsonLd({
         id: ad.id,
@@ -137,7 +137,7 @@ export default async function AdDetailsPage({ params }: Props) {
               <ShareAdButton title={ad.title} />
             </div>
 
-            <h1 className="mt-3 text-xl font-bold leading-snug text-ink sm:text-2xl">
+            <h1 className="mt-3 break-words text-xl font-bold leading-snug text-ink sm:text-2xl">
               {ad.title}
             </h1>
 
@@ -190,7 +190,7 @@ export default async function AdDetailsPage({ params }: Props) {
           <div className="rounded-xl border border-line bg-card p-5">
             <h2 className="font-display text-xl font-bold text-ink">الوصف</h2>
 
-            <p className="mt-3 whitespace-pre-line text-[13.5px] leading-7 text-ink/80">
+            <p className="mt-3 whitespace-pre-line break-words text-[13.5px] leading-7 text-ink/80">
               {ad.description}
             </p>
           </div>
@@ -198,7 +198,7 @@ export default async function AdDetailsPage({ params }: Props) {
 
         {/* ===== بطاقة البائع والتواصل ===== */}
         <aside className="min-w-0">
-          <div className="rounded-xl border border-line border-t-2 border-t-gold bg-card p-5 lg:sticky lg:top-[136px]">
+          <div className="rounded-xl border border-line border-t-2 border-t-gold bg-card p-5 lg:sticky lg:top-[176px]">
             {/* بيانات البائع */}
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-wine font-display text-xl font-bold text-white">
@@ -314,6 +314,45 @@ export default async function AdDetailsPage({ params }: Props) {
           </div>
         </section>
       )}
+
+      {/* شريط تواصل ثابت أسفل الموبايل زي صفحة الإعلان في دوبيزل */}
+      <div className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/97 px-3 py-2.5 backdrop-blur md:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-2">
+          <div className="me-auto min-w-0">
+            <p className="truncate text-[15px] font-bold leading-6 text-wine">
+              {formatPrice(ad.price)}
+            </p>
+            <p className="truncate text-[10.5px] text-muted">{ad.title}</p>
+          </div>
+
+          {ad.user.phone ? (
+            <>
+              <a
+                href={`tel:${ad.user.phone}`}
+                className="btn btn-primary h-10 shrink-0 px-4 text-[12px]"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4" aria-hidden>
+                  <path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z" />
+                </svg>
+                اتصل
+              </a>
+
+              {whatsappNumber && (
+                <a
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`مرحبًا، مهتم بإعلانك على أوكليكس: ${ad.title}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline h-10 shrink-0 px-4 text-[12px]"
+                >
+                  واتساب
+                </a>
+              )}
+            </>
+          ) : (
+            <FavoriteButton adId={ad.id} initialFavorited={favoriteSet.has(ad.id)} showLabel />
+          )}
+        </div>
+      </div>
     </div>
   );
 }

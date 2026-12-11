@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -8,6 +9,8 @@ import { formatNumber } from "@/lib/utils";
 import { buildMetadata } from "@/lib/seo";
 import AdCard from "@/components/AdCard";
 import CollapsibleFilters from "@/components/CollapsibleFilters";
+import FilterForm from "@/components/FilterForm";
+import SortSelect from "@/components/SortSelect";
 
 // صفحة النتائج بتعتمد على فلتر البحث في الـ URL، فبتتولد عند كل طلب.
 export const dynamic = "force-dynamic";
@@ -76,7 +79,10 @@ export default async function AdsPage({ searchParams }: { searchParams: SearchPa
 
   const [session, categories, ads] = await Promise.all([
     auth(),
-    prisma.category.findMany({ orderBy: { name: "asc" } }),
+    prisma.category.findMany({
+      orderBy: { name: "asc" },
+      include: { _count: { select: { ads: true } } },
+    }),
     prisma.ad.findMany({ where, orderBy, take: 40, include: { category: true } }),
   ]);
 
@@ -149,80 +155,118 @@ export default async function AdsPage({ searchParams }: { searchParams: SearchPa
 
       <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
         {/* ===== الفلاتر على الجانب ===== */}
-        <aside className="w-full lg:sticky lg:top-[136px] lg:w-[270px] lg:shrink-0">
+        <aside className="w-full lg:sticky lg:top-[176px] lg:w-[270px] lg:shrink-0">
           <CollapsibleFilters>
-            <form action="/ads" className="mt-3 rounded-xl border border-line bg-card p-4 lg:mt-0">
-              <div className="mb-4 hidden items-center justify-between border-b border-line pb-3 lg:flex">
-                <span className="text-[14px] font-bold text-ink">تصفية النتائج</span>
-                {activeFilters.length > 0 && (
-                  <Link href="/ads" className="text-[11px] font-bold text-wine hover:underline">
-                    إعادة ضبط
-                  </Link>
-                )}
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <label className={labelClass}>كلمة البحث</label>
-                  <input type="text" name="q" defaultValue={q} placeholder="مثلًا: آيفون، تويوتا..." className={inputClass} />
+            <FilterForm>
+              <div className="mt-3 rounded-xl border border-line bg-card p-4 lg:mt-0">
+                <div className="mb-4 hidden items-center justify-between border-b border-line pb-3 lg:flex">
+                  <span className="text-[14px] font-bold text-ink">تصفية النتائج</span>
+                  {activeFilters.length > 0 && (
+                    <Link href="/ads" className="text-[11px] font-bold text-wine hover:underline">
+                      إعادة ضبط
+                    </Link>
+                  )}
                 </div>
 
-                <div>
-                  <label className={labelClass}>القسم</label>
-                  <select name="category" defaultValue={categorySlug} className={inputClass}>
-                    <option value="">كل الأقسام</option>
-                    {categories.map((category) => (
-                      <option key={category.id} value={category.slug}>
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className={labelClass}>المدينة</label>
-                  <select name="city" defaultValue={city} className={inputClass}>
-                    <option value="">كل المدن</option>
-                    {CITY_GROUPS.map((group) => (
-                      <optgroup key={group.label} label={group.label}>
-                        {group.cities.map((item) => (
-                          <option key={item} value={item}>{item}</option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className={labelClass}>السعر (جنيه)</label>
-                  <div className="flex gap-2">
-                    <input type="number" name="min" defaultValue={minPrice} placeholder="من" min={0} className={inputClass} />
-                    <input type="number" name="max" defaultValue={maxPrice} placeholder="إلى" min={0} className={inputClass} />
+                <div className="space-y-5">
+                  <div>
+                    <label className={labelClass}>كلمة البحث</label>
+                    <input type="text" name="q" defaultValue={q} placeholder="مثلًا: آيفون، تويوتا..." className={inputClass} />
                   </div>
-                </div>
 
-                <div>
-                  <label className={labelClass}>الترتيب</label>
-                  <select name="sort" defaultValue={sort} className={inputClass}>
-                    <option value="newest">الأحدث أولًا</option>
-                    <option value="cheapest">الأقل سعرًا</option>
-                    <option value="expensive">الأعلى سعرًا</option>
-                  </select>
-                </div>
+                  {/* الفئات كقائمة بأعداد الإعلانات زي دوبيزل */}
+                  <div>
+                    <p className={`${labelClass} border-t border-line pt-4`}>الفئات</p>
 
-                <button
-                  type="submit"
-                  className="btn btn-primary w-full py-2.5 text-[13px]"
-                >
-                  تطبيق الفلاتر
-                </button>
+                    <div className="max-h-64 space-y-0.5 overflow-y-auto pe-1">
+                      <label className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-[12.5px] transition hover:bg-sand/60">
+                        <span className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name="category"
+                            value=""
+                            defaultChecked={!categorySlug}
+                            className="h-3.5 w-3.5 accent-wine"
+                          />
+                          <span className="font-semibold text-ink/85">كل الأقسام</span>
+                        </span>
+                      </label>
+
+                      {categories.map((category) => (
+                        <label
+                          key={category.id}
+                          className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-[12.5px] transition hover:bg-sand/60"
+                        >
+                          <span className="flex items-center gap-2">
+                            <input
+                              type="radio"
+                              name="category"
+                              value={category.slug}
+                              defaultChecked={categorySlug === category.slug}
+                              className="h-3.5 w-3.5 accent-wine"
+                            />
+                            <span className="text-ink/80">{category.name}</span>
+                          </span>
+                          <span className="text-[11px] text-muted">
+                            {formatNumber(category._count.ads)}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="border-t border-line pt-4">
+                    <label className={labelClass}>المدينة</label>
+                    <select name="city" defaultValue={city} className={inputClass}>
+                      <option value="">كل المدن</option>
+                      {CITY_GROUPS.map((group) => (
+                        <optgroup key={group.label} label={group.label}>
+                          {group.cities.map((item) => (
+                            <option key={item} value={item}>{item}</option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="border-t border-line pt-4">
+                    <label className={labelClass}>السعر (جنيه)</label>
+                    <div className="flex gap-2">
+                      <input type="number" name="min" defaultValue={minPrice} placeholder="من" min={0} className={inputClass} />
+                      <input type="number" name="max" defaultValue={maxPrice} placeholder="إلى" min={0} className={inputClass} />
+                    </div>
+                  </div>
+
+                  {/* نحافظ على ترتيب النتائج الحالي لما نطبّق الفلاتر */}
+                  <input type="hidden" name="sort" value={sort} />
+
+                  <button
+                    type="submit"
+                    className="btn btn-primary w-full py-2.5 text-[13px]"
+                  >
+                    عرض النتائج
+                  </button>
+                </div>
               </div>
-            </form>
+            </FilterForm>
           </CollapsibleFilters>
         </aside>
 
         {/* ===== النتائج ===== */}
         <section className="min-w-0 flex-1">
+          {/* شريط النتائج: العدد + الترتيب زي رأس قائمة دوبيزل */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[12.5px] text-muted">
+              تم العثور على{" "}
+              <span className="font-bold text-ink">{formatNumber(ads.length)}</span>{" "}
+              إعلان
+            </p>
+
+            <Suspense fallback={<div className="h-9 w-40 rounded-lg border border-line bg-card" />}>
+              <SortSelect value={sort} />
+            </Suspense>
+          </div>
+
           {ads.length === 0 ? (
             <div className="rounded-xl border border-line bg-card px-6 py-20 text-center">
               <span className="mx-auto grid h-14 w-14 place-items-center rounded-xl border border-gold/50 bg-sand text-wine">

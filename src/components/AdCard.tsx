@@ -58,7 +58,7 @@ export default function AdCard({
 
         <div className="px-3 pb-3 pt-2.5">
           <p className="text-[15px] font-bold leading-6 text-ink">{formatPrice(ad.price)}</p>
-          <h3 className="mt-0.5 line-clamp-2 min-h-[40px] text-[13px] leading-5 text-ink/75">
+          <h3 className="mt-0.5 line-clamp-2 min-h-[40px] break-words text-[13px] leading-5 text-ink/75">
             {ad.title}
           </h3>
           <p className="mt-2 flex items-center gap-1 text-[11px] text-muted">

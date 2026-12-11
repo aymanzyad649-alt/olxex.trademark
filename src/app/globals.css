@@ -66,6 +66,7 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+  overflow-x: clip;
   background-image:
     radial-gradient(circle at 100% 0%, rgba(181, 138, 68, 0.1), transparent 30%),
     radial-gradient(circle at 0% 12%, rgba(109, 31, 43, 0.05), transparent 26%);

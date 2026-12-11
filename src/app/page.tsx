@@ -54,6 +54,21 @@ const POPULAR_CITIES = [
   "طنطا",
 ];
 
+// أشهر عمليات البحث زي شريط «عمليات البحث الشائعة» عند دوبيزل.
+// كل واحدة رابط بحث جاهز بدل ما المستخدم يكتب من الصفر.
+const POPULAR_SEARCHES = [
+  { label: "آيفون", q: "آيفون" },
+  { label: "تويوتا", q: "تويوتا" },
+  { label: "شقة للإيجار", q: "شقة للإيجار" },
+  { label: "لابتوب", q: "لابتوب" },
+  { label: "غسالة أطباق", q: "غسالة" },
+  { label: "كنبة", q: "كنبة" },
+  { label: "بلايستيشن 5", q: "بلايستيشن" },
+  { label: "دراجة", q: "دراجة" },
+  { label: "موبايل سامسونج", q: "سامسونج" },
+  { label: "تكييف", q: "تكييف" },
+];
+
 export default async function HomePage() {
   const [session, categories, latestAds, totalAds] = await Promise.all([
     auth(),
@@ -101,7 +116,29 @@ export default async function HomePage() {
   return (
     <div>
       {/* ===== البانر الرئيسي ===== */}
-      <HomeBanner totalAds={totalAds} />
+      <HomeBanner totalAds={totalAds} categories={orderedCategories} />
+
+      {/* ===== عمليات البحث الشائعة ===== */}
+      <section className="mx-auto max-w-[1240px] px-4 pt-5 sm:px-5">
+        <div className="flex items-center gap-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} className="h-4 w-4 text-wine" aria-hidden>
+            <path d="M13 2 4 14h6l-1 8 9-12h-6z" strokeLinejoin="round" />
+          </svg>
+          <h2 className="text-[12.5px] font-bold text-ink/75">عمليات البحث الشائعة</h2>
+        </div>
+
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {POPULAR_SEARCHES.map((term) => (
+            <Link
+              key={term.label}
+              href={`/ads?q=${encodeURIComponent(term.q)}`}
+              className="rounded-full border border-line bg-card px-3.5 py-1.5 text-[12px] font-semibold text-ink/80 transition duration-200 hover:-translate-y-0.5 hover:border-wine/50 hover:text-wine hover:shadow-sm"
+            >
+              {term.label}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* ===== جميع الأقسام بأيقونات (نمط دوبيزل) ===== */}
       <section className="mx-auto max-w-[1240px] px-4 py-8 sm:px-5">

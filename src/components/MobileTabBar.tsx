@@ -10,6 +10,11 @@ export default function MobileTabBar({ loggedIn }: { loggedIn?: boolean }) {
   const { data: session } = useSession();
   const isLoggedIn = loggedIn ?? Boolean(session?.user);
 
+  // صفحة تفاصيل الإعلان ليها شريط تواصل خاص بيها أسفل الشاشة،
+  // فبنخفي شريط التابات هناك عشان الشاشتين ميتزاحموش.
+  const isAdDetails = /^\/ads\/(?!new(?:\/|$))[^/]+$/.test(pathname);
+  if (isAdDetails) return null;
+
   const items = [
     {
       href: "/",

@@ -1,20 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+// بنقرأ الوضع الحالي من data-theme على <html> (السكريبت اللي في layout
+// بيحدده قبل الترطيب)، وبنستخدم useSyncExternalStore عشان نتابع التغيير
+// من غير setState جوه useEffect.
+function subscribe(onChange: () => void) {
+  window.addEventListener("themechange", onChange);
+  return () => window.removeEventListener("themechange", onChange);
+}
+
+function getSnapshot(): "light" | "dark" {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function getServerSnapshot(): "light" | "dark" {
+  return "light";
+}
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-
-  useEffect(() => {
-    const current = document.documentElement.dataset.theme;
-    setTheme(current === "dark" ? "dark" : "light");
-  }, []);
+  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     localStorage.setItem("theme", next);
-    setTheme(next);
+    // بنبلّغ أي مكوّن تاني بيقرأ الوضع إنه اتغيّر.
+    window.dispatchEvent(new Event("themechange"));
   };
 
   return (

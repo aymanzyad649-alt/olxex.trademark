@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import SearchBar from "./SearchBar";
 
 type Slide = {
   id: string;
@@ -55,7 +56,15 @@ const SLIDES: Slide[] = [
 ];
 
 // بانر رئيسي بنمط دوبيزل مع الحفاظ على بالِت الألوان (عنابي + ذهبي + ورق دافي).
-export default function HomeBanner({ totalAds }: { totalAds: number }) {
+// جواه مربع بحث كبير زي الصفحة الرئيسية لدوبيزل، عشان الزائر يبدأ يبحث
+// من غير ما ينزل للهيدر.
+export default function HomeBanner({
+  totalAds,
+  categories,
+}: {
+  totalAds: number;
+  categories: { id: string; name: string; slug: string }[];
+}) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -106,7 +115,12 @@ export default function HomeBanner({ totalAds }: { totalAds: number }) {
               {slide.subtitle}
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            {/* البحث الكبير جوه البانر — أهم عنصر في واجهة دوبيزل */}
+            <div className="mt-5">
+              <SearchBar categories={categories} variant="hero" />
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               <Link
                 href={slide.ctaHref}
                 className="inline-flex items-center gap-2 rounded-lg bg-gold px-5 py-2.5 text-[13px] font-bold text-deep transition hover:bg-[#c99e54]"
