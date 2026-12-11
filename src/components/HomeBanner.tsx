@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import SearchBar from "./SearchBar";
 
@@ -67,12 +67,8 @@ export default function HomeBanner({
 }) {
   const [index, setIndex] = useState(0);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setIndex((prev) => (prev + 1) % SLIDES.length);
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, []);
+  // البانر مش بيلف لوحده — الشرائح بتتغيّر بالأسهم أو النقاط بس،
+  // عشان الصفحة متتحركش تحت المستخدم وهو بيقرأ.
 
   const slide = SLIDES[index];
   const prevIndex = (index - 1 + SLIDES.length) % SLIDES.length;
@@ -107,11 +103,11 @@ export default function HomeBanner({
               {slide.badge}
             </span>
 
-            <h1 className="mt-3 font-display text-2xl font-bold leading-snug sm:text-4xl">
+            <h1 className="mt-3 min-h-[2lh] font-display text-2xl font-bold leading-snug sm:text-4xl">
               {slide.title}
             </h1>
 
-            <p className="mt-2 max-w-lg text-[13px] leading-6 text-white/80 sm:text-[14px]">
+            <p className="mt-2 min-h-[2lh] max-w-lg text-[13px] leading-6 text-white/80 sm:text-[14px]">
               {slide.subtitle}
             </p>
 
@@ -120,10 +116,11 @@ export default function HomeBanner({
               <SearchBar categories={categories} variant="hero" />
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            {/* على الموبايل الأزرار تحت بعض دايمًا عشان ارتفاع البانر ميتغيّرش بين الشرائح */}
+            <div className="mt-4 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
                 href={slide.ctaHref}
-                className="inline-flex items-center gap-2 rounded-lg bg-gold px-5 py-2.5 text-[13px] font-bold text-deep transition hover:bg-[#c99e54]"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gold px-5 py-2.5 text-[13px] font-bold text-deep transition hover:bg-[#c99e54]"
               >
                 {slide.ctaLabel}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="h-4 w-4" aria-hidden>
@@ -133,7 +130,7 @@ export default function HomeBanner({
 
               <Link
                 href={slide.secondaryHref}
-                className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 text-[13px] font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 text-[13px] font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
               >
                 + {slide.secondaryLabel}
               </Link>

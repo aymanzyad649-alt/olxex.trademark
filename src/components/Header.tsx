@@ -10,6 +10,7 @@ import CategoryIcon from "./CategoryIcon";
 import MobileMenu from "./MobileMenu";
 import LogoutButton from "./LogoutButton";
 import ScrollShadow from "./ScrollShadow";
+import MobileHeaderScroll from "./MobileHeaderScroll";
 import ThemeToggle from "./ThemeToggle";
 
 // روابط سريعة في أعلى الهيدر — نفس فكرة اختصارات دوبيزل (سيارات / عقارات / وظائف).
@@ -38,9 +39,10 @@ export default async function Header() {
   return (
     <header
       data-site-header
-      className="sticky top-0 z-50 border-b border-line bg-card/95 backdrop-blur-md transition-shadow duration-300 data-[scrolled=true]:shadow-[0_10px_30px_-24px_rgba(33,27,20,0.7)]"
+      className="sticky top-0 z-50 border-b border-line bg-card/95 backdrop-blur-md transition-[transform,box-shadow] duration-300 data-[scrolled=true]:shadow-[0_10px_30px_-24px_rgba(33,27,20,0.7)]"
     >
       <ScrollShadow />
+      <MobileHeaderScroll />
 
       <div className="mx-auto max-w-[1240px] px-4 sm:px-5">
         {/* ===== السطر الأول ===== */}

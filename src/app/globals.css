@@ -461,6 +461,14 @@ input[type="number"]::-webkit-inner-spin-button {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* الهيدر على الموبايل: بيختفي وهو نازل ويرجع يظهر أول ما تطلع،
+   عشان يفضى مساحة أكبر للإعلانات. على الديسكتوب بيفضل ثابت. */
+@media (max-width: 767px) {
+  [data-site-header][data-hidden="true"] {
+    transform: translateY(-100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
