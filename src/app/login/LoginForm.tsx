@@ -136,9 +136,7 @@ export default function LoginForm({
       {/* حساب تجريبي جاهز — بيملأ البيانات بضغطة واحدة بدل ما تكتبها. */}
       <div className="mt-5 rounded-xl border border-dashed border-gold/60 bg-gold-soft/30 px-3 py-2.5 text-center text-[12px] leading-6 text-ink/80">
         <span className="font-bold text-wine">حساب تجريبي:</span>{" "}
-        <span dir="ltr" className="font-mono text-[11px]">demo@olx.local</span>
-        {" / "}
-        <span dir="ltr" className="font-mono text-[11px]">123456</span>
+        <span dir="ltr" className="font-mono text-[11px]">demo@olx.local / 123456</span>
         <button
           type="button"
           onClick={() => {
