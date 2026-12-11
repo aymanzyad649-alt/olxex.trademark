@@ -1,21 +1,8 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-
-// غلاف بسيط للفلاتر: على الموبايل بيقفلها أول ما الصفحة تفتح عشان النتائج
-// تبان فورًا، وعلى الشاشات الكبيرة بتفضل مفتوحة زي فهرس جانبي.
+// غلاف فلاتر الصفحة: على الموبايل بيبقى قابل للفتح والقفل،
+// لكن بيفضل مفتوح أول ما المستخدم يدخل عشان المربع ميتشالش فجأة.
 export default function CollapsibleFilters({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLDetailsElement>(null);
-
-  useEffect(() => {
-    // matchMedia بتتشيك مرة واحدة عند التحميل، مش مع كل تغيير في المقاس.
-    if (window.matchMedia("(max-width: 1023px)").matches) {
-      ref.current?.removeAttribute("open");
-    }
-  }, []);
-
   return (
-    <details ref={ref} open className="group">
+    <details open className="group">
       <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl border border-line bg-card px-4 py-3 text-[12px] font-bold lg:hidden [&::-webkit-details-marker]:hidden">
         <span className="flex items-center gap-2">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} className="h-4 w-4 text-wine" aria-hidden>

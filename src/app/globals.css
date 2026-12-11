@@ -238,6 +238,187 @@ input[type="number"]::-webkit-inner-spin-button {
   animation: heart-pop 0.32s ease-out;
 }
 
+/* ===== تأثير الهوفر: سلاش ساموراي + بتلات ورد =====
+   ضربة سيف ذهبية رفيعة بتعدّي على الصورة، ومعاها شوية بتلات
+   ورد طايرة لفوق. كله CSS عشان يبقى خفيف وسلس. */
+
+/* أي عنصر عليه كلاس blade-card بيبقى هو منطقة الهوفر */
+.blade-card {
+  position: relative;
+}
+
+/* شريط الضربة: طبقة فوق الصورة مقصوصة على حوافها */
+.blade-card .blade-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* الشريط نفسه — تدرّج أبيض/ذهبي بميل زي حد السيف */
+.blade-card .blade-sweep::before {
+  content: "";
+  position: absolute;
+  top: -70%;
+  bottom: -70%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 244, 214, 0.04) 24%,
+    rgba(255, 244, 214, 0.5) 42%,
+    #ffd34d 50%,
+    rgba(255, 255, 255, 0.85) 56%,
+    transparent 82%
+  );
+  transform: translateX(-240%) rotate(20deg);
+  opacity: 0;
+  filter: blur(0.4px);
+}
+
+.blade-card:hover .blade-sweep::before {
+  animation: blade-slash 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes blade-slash {
+  0% {
+    transform: translateX(-240%) rotate(20deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(420%) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+/* البتلة: شكل وردة صغير بلون العنابي */
+.blade-card .petal {
+  position: absolute;
+  bottom: 8%;
+  width: 8px;
+  height: 6px;
+  background: radial-gradient(circle at 30% 30%, #ffd9dd, #c9556a 55%, #6d1f2b);
+  border-radius: 60% 0 55% 55%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* كل بتلة ليها مكان واتجاه مختلف */
+.blade-card .petal-1 {
+  right: 18%;
+  --petal-x: -22px;
+  --petal-rot: 160deg;
+}
+.blade-card .petal-2 {
+  right: 46%;
+  width: 6px;
+  height: 5px;
+  --petal-x: 10px;
+  --petal-rot: -120deg;
+}
+.blade-card .petal-3 {
+  right: 74%;
+  width: 7px;
+  height: 5px;
+  --petal-x: 24px;
+  --petal-rot: 200deg;
+}
+
+.blade-card:hover .petal {
+  animation: petal-rise 1.05s ease-out forwards;
+}
+.blade-card:hover .petal-2 {
+  animation-delay: 0.08s;
+}
+.blade-card:hover .petal-3 {
+  animation-delay: 0.16s;
+}
+
+@keyframes petal-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.7);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--petal-x, -10px), -74px, 0) rotate(var(--petal-rot, 180deg))
+      scale(1);
+  }
+}
+
+/* ===== مؤشر الماوس المخصص =====
+   نقطة عنابية + حلقة ذهبية بتلحق المؤشر بنعومة، وبتلات ورد
+   بتتناثر مع الحركة في أي مكان في الموقع. */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  /* مخفيين لحد أول حركة ماوس عشان ميبانوش في الركن */
+  opacity: 0;
+  will-change: transform;
+}
+
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wine);
+  box-shadow: 0 0 0 3px rgba(181, 138, 68, 0.22);
+}
+
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(109, 31, 43, 0.4);
+  box-shadow: 0 0 24px rgba(181, 138, 68, 0.18);
+}
+
+.cursor-petal {
+  position: fixed;
+  width: 9px;
+  height: 7px;
+  margin: -3px 0 0 -4px;
+  border-radius: 60% 0 55% 55%;
+  background: radial-gradient(circle at 30% 30%, #ffd9dd, #c9556a 55%, #6d1f2b);
+  pointer-events: none;
+  z-index: 9998;
+  animation: cursor-petal-fall 0.9s ease-out forwards;
+}
+
+@keyframes cursor-petal-fall {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0) rotate(0deg) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--petal-dx, 0px), var(--petal-dy, 40px))
+      rotate(var(--petal-rot, 120deg)) scale(1);
+  }
+}
+
+/* على الموبايل أو لو المستخدم طالب تقليل الحركة بنخفي التأثير */
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-dot,
+  .cursor-ring,
+  .cursor-petal {
+    display: none;
+  }
+}
+
 /* هيكل تحميل الصور */
 @keyframes shimmer {
   100% {

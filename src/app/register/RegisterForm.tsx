@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CITY_GROUPS } from "@/lib/constants";
+import VerifyEmailForm from "@/components/VerifyEmailForm";
 
 // ستايل المدخلات: خط سفلي رفيع زي فورمات المجلات.
 const inputClass =
@@ -12,8 +12,6 @@ const labelClass = "mb-1 block text-[10px] font-bold text-muted";
 
 // فورم إنشاء حساب جديد (Client Component عشان الحالة والطلب).
 export default function RegisterForm() {
-  const router = useRouter();
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,6 +19,12 @@ export default function RegisterForm() {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // بعد نجاح التسجيل بنبدّل الفورم لخطوة إدخال رمز التحقق.
+  const [step, setStep] = useState<"form" | "verify">("form");
+  const [verifyEmail, setVerifyEmail] = useState("");
+  const [verifyInfo, setVerifyInfo] = useState("");
+  const [devCode, setDevCode] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -43,17 +47,47 @@ export default function RegisterForm() {
       const data = await res.json();
 
       if (!res.ok) {
+        // لو البريد متسجل بالفعل بس لسه مش مفعّل، بنكمّل من خطوة الرمز.
+        if (res.status === 429 && data.requiresVerification) {
+          setVerifyEmail(data.email || email.trim().toLowerCase());
+          setVerifyInfo(data.error || "");
+          setStep("verify");
+          return;
+        }
+
         setError(data.error || "فشل التسجيل، جرّب تاني");
         return;
       }
 
-      // بعد التسجيل بنوديه يسجل دخول.
-      router.push("/login");
+      // التسجيل بيطلب تأكيد البريد برمز لمرة واحدة.
+      if (data.requiresVerification) {
+        setVerifyEmail(data.email || email.trim().toLowerCase());
+        setVerifyInfo(data.message || "");
+        setDevCode(data.devCode || "");
+        setStep("verify");
+        return;
+      }
+
+      setError("حصل خطأ غير متوقع، جرّب تاني.");
     } catch {
       setError("حصل خطأ في الاتصال، جرّب تاني");
     } finally {
       setLoading(false);
     }
+  }
+
+  // خطوة تأكيد البريد الإلكتروني بعد إنشاء الحساب.
+  if (step === "verify") {
+    return (
+      <VerifyEmailForm
+        initialEmail={verifyEmail}
+        initialInfo={verifyInfo}
+        initialDevCode={devCode}
+        startCooldown
+        lockEmail
+        onBack={() => setStep("form")}
+      />
+    );
   }
 
   return (

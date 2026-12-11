@@ -54,6 +54,12 @@ function getSmtpConfig(): SmtpConfig | null {
   return null;
 }
 
+// هل بيانات SMTP متظبطة؟ بنستخدمها في وضع التطوير عشان نعرض الرمز
+// في الواجهة بدل ما يضيع في لوج السيرفر.
+export function isEmailConfigured(): boolean {
+  return getSmtpConfig() !== null;
+}
+
 function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")

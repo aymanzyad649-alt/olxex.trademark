@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { enforceRateLimit, getClientIp } from "@/lib/rate-limit";
-import { EmailConfigurationError, sendVerificationOtpEmail } from "@/lib/email";
+import { EmailConfigurationError, isEmailConfigured, sendVerificationOtpEmail } from "@/lib/email";
 import { issueEmailOtp, OTP_RESEND_COOLDOWN_SECONDS } from "@/lib/otp";
 
 // قواعد التحقق من بيانات التسجيل. بنستخدم zod عشان الرسائل
@@ -136,6 +136,10 @@ export async function POST(request: Request) {
         email: user.email,
         requiresVerification: true,
         message: "تم إرسال رمز التحقق المكون من 6 أرقام إلى بريدك الإلكتروني.",
+        // في التطوير من غير SMTP بنعرض الرمز في الواجهة عشان التجربة تكمل.
+        ...(process.env.NODE_ENV !== "production" && !isEmailConfigured()
+          ? { devCode: code }
+          : {}),
       },
       { status: createdNewUser ? 201 : 200 },
     );

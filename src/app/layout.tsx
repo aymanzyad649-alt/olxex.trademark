@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileTabBar from "@/components/MobileTabBar";
 import BackToTop from "@/components/BackToTop";
+import MouseTrail from "@/components/MouseTrail";
 import SessionProvider from "@/components/SessionProvider";
 import GoogleTagManager from "@/components/GoogleTagManager";
 import JsonLd from "@/components/JsonLd";
@@ -73,6 +74,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GoogleTagManager containerId={process.env.NEXT_PUBLIC_GTM_ID} />
         <JsonLd data={siteJsonLd()} />
         <SessionProvider>
+          {/* مؤشر الماوس المخصص + بتلات الورد */}
+          <MouseTrail />
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />

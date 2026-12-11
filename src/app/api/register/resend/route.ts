@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { enforceRateLimit, getClientIp } from "@/lib/rate-limit";
-import { EmailConfigurationError, sendVerificationOtpEmail } from "@/lib/email";
+import { EmailConfigurationError, isEmailConfigured, sendVerificationOtpEmail } from "@/lib/email";
 import { issueEmailOtp, OTP_RESEND_COOLDOWN_SECONDS } from "@/lib/otp";
 
 const resendSchema = z.object({
@@ -98,6 +98,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       sent: true,
       message: "تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.",
+      ...(process.env.NODE_ENV !== "production" && !isEmailConfigured() ? { devCode: code } : {}),
     });
   } catch (error) {
     console.error("POST /api/register/resend:", error);

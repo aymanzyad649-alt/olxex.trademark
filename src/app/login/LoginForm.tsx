@@ -12,17 +12,28 @@ const labelClass = "mb-1 block text-[10px] font-bold text-muted";
 
 // فورم تسجيل الدخول. بعد النجاح بنروح للصفحة اللي المستخدم كان عايزها
 // (callbackUrl) أو للرئيسية لو مفيش.
-export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
+export default function LoginForm({
+  callbackUrl,
+  verified = false,
+  initialEmail = "",
+}: {
+  callbackUrl: string;
+  verified?: boolean;
+  initialEmail?: string;
+}) {
   const router = useRouter();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // لو الحساب لسه مش مفعّل بنعرض روابط تأكيد البريد.
+  const [needsVerification, setNeedsVerification] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setNeedsVerification(false);
     setLoading(true);
 
     // redirect: false يعنينا إحنا اللي نتحكم في التحويل بدل NextAuth.
@@ -35,6 +46,13 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
     setLoading(false);
 
     if (result?.error) {
+      // الحساب موجود بس البريد لسه مش متأكد.
+      if (result.code === "email_not_verified") {
+        setNeedsVerification(true);
+        setError("لازم تأكّد بريدك الإلكتروني الأول قبل ما تسجّل الدخول.");
+        return;
+      }
+
       setError("البريد الإلكتروني أو كلمة المرور غير صحيحة");
       return;
     }
@@ -54,6 +72,12 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
       <p className="mb-6 mt-1 text-center text-[12px] text-muted">
         اكتب بياناتك للوصول لإعلاناتك والمفضلة.
       </p>
+
+      {verified && (
+        <p className="mb-5 rounded-xl border-r-2 border-gold bg-gold-soft/40 px-3 py-2.5 text-[12px] leading-5 text-ink/80">
+          تم تأكيد بريدك الإلكتروني. سجّل الدخول لتكمّل.
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
@@ -84,7 +108,20 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
         </div>
 
         {error && (
-          <p className="rounded-xl border-r-2 border-danger bg-danger/5 px-3 py-2.5 text-[12px] text-danger">{error}</p>
+          <p className="rounded-xl border-r-2 border-danger bg-danger/5 px-3 py-2.5 text-[12px] text-danger">
+            {error}
+            {needsVerification && (
+              <>
+                {" "}
+                <Link
+                  href={`/verify?email=${encodeURIComponent(email.trim().toLowerCase())}`}
+                  className="font-bold underline decoration-gold underline-offset-4"
+                >
+                  أكّد بريدك
+                </Link>
+              </>
+            )}
+          </p>
         )}
 
         <button

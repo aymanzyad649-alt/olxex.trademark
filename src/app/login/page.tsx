@@ -15,15 +15,19 @@ export const metadata: Metadata = buildMetadata({
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ callbackUrl?: string }>;
+  searchParams: Promise<{ callbackUrl?: string; verified?: string; email?: string }>;
 }) {
-  const { callbackUrl } = await searchParams;
+  const { callbackUrl, verified, email } = await searchParams;
 
   const safeCallbackUrl = getSafeCallbackUrl(callbackUrl);
 
   return (
     <div className="mx-auto flex w-full max-w-[1240px] flex-col items-center justify-center px-5 py-14">
-      <LoginForm callbackUrl={safeCallbackUrl} />
+      <LoginForm
+        callbackUrl={safeCallbackUrl}
+        verified={verified === "1"}
+        initialEmail={typeof email === "string" ? email.trim().toLowerCase() : ""}
+      />
 
       <p className="mt-7 text-center text-[11px] text-muted">
         بتدور على حاجة؟{" "}

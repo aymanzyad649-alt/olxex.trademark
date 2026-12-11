@@ -3,6 +3,7 @@ import { formatPrice, parseImages, timeAgo } from "@/lib/utils";
 import CategoryIcon from "./CategoryIcon";
 import SmartImage from "./SmartImage";
 import FavoriteButton from "./FavoriteButton";
+import SwordHover from "./SwordHover";
 
 // شكل البيانات اللي الكارت محتاجها.
 export type AdCardData = {
@@ -32,7 +33,7 @@ export default function AdCard({
     <article className="group relative">
       <Link
         href={`/ads/${ad.id}`}
-        className="card-lift block overflow-hidden rounded-lg border border-line bg-card"
+        className="card-lift blade-card block overflow-hidden rounded-lg border border-line bg-card"
       >
         <div className="relative aspect-[4/3] overflow-hidden bg-sand">
           {cover ? (
@@ -47,6 +48,9 @@ export default function AdCard({
               <CategoryIcon slug={ad.category?.slug ?? ""} className="h-12 w-12" />
             </div>
           )}
+
+          {/* تأثير السلاش والبتلات على الهوفر */}
+          <SwordHover />
 
           {/* اسم القسم كتيكيت صغير */}
           {ad.category && (
