@@ -38,12 +38,14 @@ export default function MobileMenu({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="القائمة"
+        aria-label="الأقسام والقائمة"
         aria-expanded={open}
         className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-line bg-card text-ink/75 transition hover:border-wine/50 hover:text-wine md:hidden"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} className="h-5 w-5" aria-hidden>
-          <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+        <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden>
+          <circle cx="12" cy="5" r="1.7" />
+          <circle cx="12" cy="12" r="1.7" />
+          <circle cx="12" cy="19" r="1.7" />
         </svg>
       </button>
 
