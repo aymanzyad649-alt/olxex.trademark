@@ -20,20 +20,31 @@ describe("safe login callback URLs", () => {
   });
 });
 
-describe("production demo-account policy", () => {
+describe("demo-account policy", () => {
   it.each(["demo@olx.local", "SARA@OLX.LOCAL"])(
-    "disables seeded demo account %s in production",
+    "keeps seeded demo account %s usable by default",
     (email) => {
-      expect(isDemoAccountDisabled(email, "production")).toBe(true);
+      expect(isDemoAccountDisabled(email)).toBe(false);
     },
   );
 
   it("allows local demo accounts outside production", () => {
-    expect(isDemoAccountDisabled("demo@olx.local", "development")).toBe(false);
+    expect(isDemoAccountDisabled("demo@olx.local")).toBe(false);
   });
 
-  it("does not disable regular production accounts", () => {
-    expect(isDemoAccountDisabled("customer@example.com", "production")).toBe(false);
+  it("does not disable regular accounts", () => {
+    expect(isDemoAccountDisabled("customer@example.com")).toBe(false);
+  });
+
+  it("can be turned off explicitly with DISABLE_DEMO_ACCOUNT", () => {
+    vi.stubEnv("DISABLE_DEMO_ACCOUNT", "true");
+
+    try {
+      expect(isDemoAccountDisabled("demo@olx.local")).toBe(true);
+      expect(isDemoAccountDisabled("customer@example.com")).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 

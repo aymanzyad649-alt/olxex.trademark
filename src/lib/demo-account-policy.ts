@@ -1,8 +1,8 @@
 const demoAccountEmails = new Set(["demo@olx.local", "sara@olx.local"]);
 
-export function isDemoAccountDisabled(
-  email: string | null | undefined,
-  environment = process.env.NODE_ENV,
-): boolean {
-  return environment === "production" && demoAccountEmails.has(email?.trim().toLowerCase() ?? "");
+// الحساب التجريبي متاح افتراضيًا عشان أي حد يجرّب الموقع من غير ما يعمل حساب.
+// لو عايز تقفله في الإنتاج حط DISABLE_DEMO_ACCOUNT=true في متغيرات البيئة.
+export function isDemoAccountDisabled(email: string | null | undefined): boolean {
+  if (process.env.DISABLE_DEMO_ACCOUNT !== "true") return false;
+  return demoAccountEmails.has(email?.trim().toLowerCase() ?? "");
 }

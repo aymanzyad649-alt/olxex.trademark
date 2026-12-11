@@ -133,6 +133,24 @@ export default function LoginForm({
         </button>
       </form>
 
+      {/* حساب تجريبي جاهز — بيملأ البيانات بضغطة واحدة بدل ما تكتبها. */}
+      <div className="mt-5 rounded-xl border border-dashed border-gold/60 bg-gold-soft/30 px-3 py-2.5 text-center text-[12px] leading-6 text-ink/80">
+        <span className="font-bold text-wine">حساب تجريبي:</span>{" "}
+        <span dir="ltr" className="font-mono text-[11px]">demo@olx.local</span>
+        {" / "}
+        <span dir="ltr" className="font-mono text-[11px]">123456</span>
+        <button
+          type="button"
+          onClick={() => {
+            setEmail("demo@olx.local");
+            setPassword("123456");
+          }}
+          className="ms-1 font-bold text-wine underline decoration-gold underline-offset-4"
+        >
+          املأ البيانات
+        </button>
+      </div>
+
       <p className="mt-6 text-center text-[12px] text-muted">
         ليس لديك حساب؟{" "}
         <Link href="/register" className="font-bold text-wine underline decoration-gold underline-offset-4">
