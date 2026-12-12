@@ -10,8 +10,8 @@ async function main() {
   }
 
   const [demoUser, saraUser] = await Promise.all([
-    prisma.user.findUnique({ where: { email: "demo@olx.local" } }),
-    prisma.user.findUnique({ where: { email: "sara@olx.local" } }),
+    prisma.user.findUnique({ where: { email: "demo@nolx.local" } }),
+    prisma.user.findUnique({ where: { email: "sara@nolx.local" } }),
   ]);
 
   if (!demoUser || !saraUser) {

@@ -184,10 +184,10 @@ async function main() {
   const hashedPassword = await bcrypt.hash("123456", 10);
 
   const demoUser = await prisma.user.upsert({
-    where: { email: "demo@olx.local" },
+    where: { email: "demo@nolx.local" },
     update: {},
     create: {
-      email: "demo@olx.local",
+      email: "demo@nolx.local",
       name: "أحمد المصري",
       password: hashedPassword,
       city: "القاهرة",
@@ -196,10 +196,10 @@ async function main() {
   });
 
   const saraUser = await prisma.user.upsert({
-    where: { email: "sara@olx.local" },
+    where: { email: "sara@nolx.local" },
     update: {},
     create: {
-      email: "sara@olx.local",
+      email: "sara@nolx.local",
       name: "سارة محمد",
       password: hashedPassword,
       city: "الإسكندرية",
@@ -251,7 +251,7 @@ async function main() {
   }
 
   console.log(`تم زرع ${categories.length} تصنيف و${ads.length} إعلان بنجاح.`);
-  console.log("حساب تجريبي: demo@olx.local / 123456");
+  console.log("حساب تجريبي: demo@nolx.local / 123456");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

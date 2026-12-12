@@ -6,7 +6,7 @@ import LoginForm from "./LoginForm";
 
 export const metadata: Metadata = buildMetadata({
   title: "تسجيل الدخول",
-  description: "سجّل دخولك على أليكس وكمّل بيع وشراء من حيث ما وقفت.",
+  description: "سجّل دخولك على nolx وكمّل بيع وشراء من حيث ما وقفت.",
   noIndex: true,
 });
 

@@ -35,9 +35,9 @@ export default async function Header() {
       {/* اسم الموقع + البحث + الأدوات */}
       <div className="mx-auto max-w-[1240px] px-5">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4">
-          <Link href="/" aria-label="أليكس - الرئيسية" className="group flex shrink-0 flex-col leading-none">
+          <Link href="/" aria-label="nolx - الرئيسية" className="group flex shrink-0 flex-col leading-none">
             <span className="font-display text-[30px] font-bold text-wine transition group-hover:text-wine-dark">
-              أليكس
+              nolx
             </span>
           </Link>
 

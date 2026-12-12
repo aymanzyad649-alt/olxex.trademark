@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 
-const BASE_URL = "https://olxex-production.up.railway.app";
+const BASE_URL = "https://nolx.up.railway.app";
 
 export const dynamic = "force-dynamic";
 
