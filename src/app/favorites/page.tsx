@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 // صفحة خاصة، فبنمنع جوجل من فهرستها.
 export const metadata = buildMetadata({
   title: "المفضلة",
-  description: "كل الإعلانات اللي حفظتها على أوكليكس في مكان واحد.",
+  description: "كل الإعلانات اللي حفظتها على nolx في مكان واحد.",
   noIndex: true,
 });
 

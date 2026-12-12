@@ -51,11 +51,11 @@ export default async function Header() {
 
           <Link
             href="/"
-            aria-label="أوكليكس — الرئيسية"
+            aria-label="nolx — الرئيسية"
             className="group flex shrink-0 items-center gap-1"
           >
             <span className="font-display text-[26px] font-bold leading-none text-wine transition-colors group-hover:text-wine-dark">
-              أوكليكس
+              nolx
             </span>
             <span
               className="mt-3 h-1.5 w-1.5 rounded-full bg-gold transition-transform group-hover:scale-125"

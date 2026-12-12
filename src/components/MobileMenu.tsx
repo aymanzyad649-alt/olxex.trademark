@@ -60,7 +60,7 @@ export default function MobileMenu({
 
           <div className="drop-in absolute inset-y-0 right-0 flex w-[86%] max-w-xs flex-col bg-card shadow-2xl">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
-              <span className="font-display text-2xl font-bold text-wine">أوكليكس</span>
+              <span className="font-display text-2xl font-bold text-wine">nolx</span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}

@@ -85,7 +85,7 @@ export async function createBackupArchive(options: {
     throw new Error("Production image storage must use a persistent volume before backups run.");
   }
 
-  const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "olxex-backup-"));
+  const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "nolx-backup-"));
   const cleanup = async () => rm(temporaryDirectory, { recursive: true, force: true });
 
   try {
@@ -100,7 +100,7 @@ export async function createBackupArchive(options: {
 
     const stageDirectory = path.join(temporaryDirectory, "stage");
     const snapshotPath = path.join(stageDirectory, "database.sqlite");
-    const archivePath = path.join(temporaryDirectory, "olxex-backup.tar.gz");
+    const archivePath = path.join(temporaryDirectory, "nolx-backup.tar.gz");
     const manifestPath = `${archivePath}.manifest.json`;
     const stagedUploads = path.join(stageDirectory, "uploads");
 
@@ -176,7 +176,7 @@ export async function createAndUploadBackup(): Promise<{ key: string }> {
     });
     const archiveStats = await stat(/*turbopackIgnore: true*/ archive.archivePath);
     const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const key = `olxex/daily/${timestamp}-${randomUUID()}.tar.gz`;
+    const key = `nolx/daily/${timestamp}-${randomUUID()}.tar.gz`;
     const upload = new Upload({
       client,
       params: {

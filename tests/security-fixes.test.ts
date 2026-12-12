@@ -21,7 +21,7 @@ describe("safe login callback URLs", () => {
 });
 
 describe("demo-account policy", () => {
-  it.each(["demo@olx.local", "SARA@OLX.LOCAL"])(
+  it.each(["demo@nolx.local", "SARA@NOLX.LOCAL"])(
     "keeps seeded demo account %s usable by default",
     (email) => {
       expect(isDemoAccountDisabled(email)).toBe(false);
@@ -29,7 +29,7 @@ describe("demo-account policy", () => {
   );
 
   it("allows local demo accounts outside production", () => {
-    expect(isDemoAccountDisabled("demo@olx.local")).toBe(false);
+    expect(isDemoAccountDisabled("demo@nolx.local")).toBe(false);
   });
 
   it("does not disable regular accounts", () => {
@@ -40,7 +40,7 @@ describe("demo-account policy", () => {
     vi.stubEnv("DISABLE_DEMO_ACCOUNT", "true");
 
     try {
-      expect(isDemoAccountDisabled("demo@olx.local")).toBe(true);
+      expect(isDemoAccountDisabled("demo@nolx.local")).toBe(true);
       expect(isDemoAccountDisabled("customer@example.com")).toBe(false);
     } finally {
       vi.unstubAllEnvs();
@@ -66,7 +66,7 @@ describe("rate-limit request identification and configuration", () => {
       vi.stubEnv("TRUSTED_PROXY_HOPS", trustedProxyHops);
 
       try {
-        const request = new Request("https://olxex.invalid/api/register", {
+        const request = new Request("https://nolx.invalid/api/register", {
           headers: { "x-forwarded-for": forwardedFor },
         });
         expect(getClientIp(request)).toBe(expectedClientIp);
@@ -80,7 +80,7 @@ describe("rate-limit request identification and configuration", () => {
     vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
 
     try {
-      const request = new Request("https://olxex.invalid/api/auth/callback/credentials", {
+      const request = new Request("https://nolx.invalid/api/auth/callback/credentials", {
         method: "POST",
         headers: {
           "content-type": "application/x-www-form-urlencoded",
@@ -105,7 +105,7 @@ describe("rate-limit request identification and configuration", () => {
     vi.stubEnv("AUTH_SECRET", "test-secret-that-is-at-least-32-characters");
 
     try {
-      const request = new Request("https://olxex.invalid/api/register", {
+      const request = new Request("https://nolx.invalid/api/register", {
         headers: { "x-forwarded-for": "203.0.113.7, 198.51.100.8" },
       });
       expect(getClientIp(request)).toBeNull();
@@ -125,10 +125,10 @@ describe("rate-limit request identification and configuration", () => {
     vi.stubEnv("TRUSTED_PROXY_HOPS", "2");
 
     try {
-      const shortChain = new Request("https://olxex.invalid/api/register", {
+      const shortChain = new Request("https://nolx.invalid/api/register", {
         headers: { "x-forwarded-for": "198.51.100.8" },
       });
-      const invalidClient = new Request("https://olxex.invalid/api/register", {
+      const invalidClient = new Request("https://nolx.invalid/api/register", {
         headers: { "x-forwarded-for": "203.0.113.7,not-an-ip" },
       });
 
@@ -148,7 +148,7 @@ describe("rate-limit request identification and configuration", () => {
     vi.stubEnv("NEXTAUTH_SECRET", "");
 
     try {
-      const request = new Request("https://olxex.invalid/api/register", {
+      const request = new Request("https://nolx.invalid/api/register", {
         headers: { "x-forwarded-for": "203.0.113.7" },
       });
       const response = await enforceRateLimit(request, {

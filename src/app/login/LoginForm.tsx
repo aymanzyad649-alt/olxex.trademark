@@ -65,7 +65,7 @@ export default function LoginForm({
   return (
     <div className="w-full max-w-md rounded-3xl border border-line border-t-2 border-t-gold bg-card p-8 shadow-[0_35px_70px_-55px_rgba(33,27,20,0.8)]">
       <div className="text-center">
-        <p className="font-display text-3xl font-bold leading-none text-wine">أوكليكس</p>
+        <p className="font-display text-3xl font-bold leading-none text-wine">nolx</p>
       </div>
 
       <h1 className="mt-7 text-center font-display text-2xl font-bold">سجّل دخولك إلى حسابك</h1>
@@ -136,11 +136,11 @@ export default function LoginForm({
       {/* حساب تجريبي جاهز — بيملأ البيانات بضغطة واحدة بدل ما تكتبها. */}
       <div className="mt-5 rounded-xl border border-dashed border-gold/60 bg-gold-soft/30 px-3 py-2.5 text-center text-[12px] leading-6 text-ink/80">
         <span className="font-bold text-wine">حساب تجريبي:</span>{" "}
-        <span dir="ltr" className="font-mono text-[11px]">demo@olx.local / 123456</span>
+        <span dir="ltr" className="font-mono text-[11px]">demo@nolx.local / 123456</span>
         <button
           type="button"
           onClick={() => {
-            setEmail("demo@olx.local");
+            setEmail("demo@nolx.local");
             setPassword("123456");
           }}
           className="ms-1 font-bold text-wine underline decoration-gold underline-offset-4"

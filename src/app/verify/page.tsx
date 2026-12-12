@@ -7,7 +7,7 @@ import VerifyEmailForm from "@/components/VerifyEmailForm";
 // يسجل دخول بحساب لسه مش مفعّل.
 export const metadata: Metadata = buildMetadata({
   title: "تأكيد البريد الإلكتروني",
-  description: "أكّد بريدك الإلكتروني على أوكليكس برمز التحقق لتفعيل حسابك.",
+  description: "أكّد بريدك الإلكتروني على nolx برمز التحقق لتفعيل حسابك.",
   path: "/verify",
   noIndex: true,
 });
