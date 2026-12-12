@@ -14,7 +14,7 @@ if (
   baseUrl.username ||
   baseUrl.password ||
   (!isLoopback && baseUrl.protocol !== "https:") ||
-  baseUrl.hostname === "olxex-production.up.railway.app"
+  baseUrl.hostname === "nolx.up.railway.app"
 ) {
   throw new Error("APP_BASE_URL must be an HTTP(S) local address or HTTPS non-production Staging URL.");
 }

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 // الدومين الرسمي للموقع. بنقراه من البيئة عشان ميتثبتش في الكود،
 // وأي رابط absolute (canonical / OG / sitemap / JSON-LD) بيتبني منه.
 export const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://olxex-production.up.railway.app"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://nolx.up.railway.app"
 ).replace(/\/+$/, "");
 
 // بيحوّل أي مسار داخلي لرابط كامل، ويسيب الروابط الخارجية زي ما هي.
