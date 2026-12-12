@@ -315,7 +315,7 @@ async function main() {
     if (!isMissingPath(error)) throw error;
   }
 
-  const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "olxex-restore-"));
+  const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "nolx-restore-"));
   let stagingPath = null;
   try {
     const stagingDirectory = await mkdtemp(

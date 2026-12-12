@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // صفحة خاصة بالنشر، فمش محتاجين جوجل يفهرسها.
 export const metadata: Metadata = buildMetadata({
   title: "أضف إعلانك",
-  description: "انشر إعلان جديد مجانًا على أوكليكس في دقائق.",
+  description: "انشر إعلان جديد مجانًا على nolx في دقائق.",
   keywords: ["إضافة إعلان", "نشر إعلان", "بيع"],
   noIndex: true,
 });

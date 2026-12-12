@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!ad) {
     return buildMetadata({
       title: "الإعلان غير موجود",
-      description: "الإعلان اللي بتدور عليه مش موجود أو اتحذف من أوكليكس.",
+      description: "الإعلان اللي بتدور عليه مش موجود أو اتحذف من nolx.",
       noIndex: true,
     });
   }
@@ -237,7 +237,7 @@ export default async function AdDetailsPage({ params }: Props) {
 
                   {whatsappNumber && (
                     <a
-                      href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`مرحبًا، مهتم بإعلانك على أوكليكس: ${ad.title}`)}`}
+                      href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`مرحبًا، مهتم بإعلانك على nolx: ${ad.title}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn-outline w-full py-2.5 text-[13px]"
@@ -339,7 +339,7 @@ export default async function AdDetailsPage({ params }: Props) {
 
               {whatsappNumber && (
                 <a
-                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`مرحبًا، مهتم بإعلانك على أوكليكس: ${ad.title}`)}`}
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`مرحبًا، مهتم بإعلانك على nolx: ${ad.title}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-outline h-10 shrink-0 px-4 text-[12px]"

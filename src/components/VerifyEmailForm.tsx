@@ -141,7 +141,7 @@ export default function VerifyEmailForm({
   return (
     <div className="w-full max-w-md rounded-3xl border border-line border-t-2 border-t-gold bg-card p-8 shadow-[0_35px_70px_-55px_rgba(33,27,20,0.8)]">
       <div className="text-center">
-        <p className="font-display text-3xl font-bold leading-none text-wine">أوكليكس</p>
+        <p className="font-display text-3xl font-bold leading-none text-wine">nolx</p>
       </div>
 
       <h1 className="mt-7 text-center font-display text-2xl font-bold">أكّد بريدك الإلكتروني</h1>

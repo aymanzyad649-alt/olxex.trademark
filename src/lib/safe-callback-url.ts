@@ -1,4 +1,4 @@
-const callbackOrigin = "https://olxex.invalid";
+const callbackOrigin = "https://nolx.invalid";
 
 export function getSafeCallbackUrl(callbackUrl?: string): string {
   if (!callbackUrl?.startsWith("/") || callbackUrl.startsWith("//")) return "/";

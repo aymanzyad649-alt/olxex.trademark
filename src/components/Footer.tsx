@@ -5,9 +5,9 @@ import { SITE_EMAIL, SITE_PHONE } from "@/lib/constants";
 export default function Footer() {
   const columns = [
     {
-      title: "أوكليكس",
+      title: "nolx",
       links: [
-        { label: "عن أوكليكس", href: "/" },
+        { label: "عن nolx", href: "/" },
         { label: "كل الإعلانات", href: "/ads" },
         { label: "أضف إعلانك", href: "/ads/new" },
         { label: "المفضلة", href: "/favorites" },
@@ -40,7 +40,7 @@ export default function Footer() {
           {/* الهوية + التواصل */}
           <div>
             <Link href="/" className="inline-flex items-center gap-1">
-              <span className="font-display text-[28px] font-bold leading-none text-wine">أوكليكس</span>
+              <span className="font-display text-[28px] font-bold leading-none text-wine">nolx</span>
               <span className="mt-3 h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />
             </Link>
 
@@ -102,7 +102,7 @@ export default function Footer() {
 
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-between gap-2 px-4 py-4 text-[11px] text-muted sm:flex-row sm:px-5">
-          <p>© {new Date().getFullYear()} أوكليكس — كل الحقوق محفوظة.</p>
+          <p>© {new Date().getFullYear()} nolx — كل الحقوق محفوظة.</p>
           <p className="flex items-center gap-1">
             صُنع في مصر
             <span className="h-1 w-1 rounded-full bg-gold" aria-hidden />

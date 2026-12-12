@@ -47,7 +47,7 @@ function getSmtpConfig(): SmtpConfig | null {
       secure: true,
       user: gmailUser,
       pass: process.env.GMAIL_APP_PASSWORD,
-      from: process.env.EMAIL_FROM?.trim() || `"أوكليكس" <${gmailUser}>`,
+      from: process.env.EMAIL_FROM?.trim() || `"nolx" <${gmailUser}>`,
     };
   }
 
@@ -103,17 +103,17 @@ export async function sendVerificationOtpEmail({
     socketTimeout: 10_000,
   });
 
-  const safeName = escapeHtml(name.trim() || "مستخدم أوكليكس");
+  const safeName = escapeHtml(name.trim() || "مستخدم nolx");
   const safeCode = escapeHtml(code);
 
   await transporter.sendMail({
     from: config.from,
     to,
-    subject: `رمز التحقق الخاص بك في أوكليكس: ${code}`,
+    subject: `رمز التحقق الخاص بك في nolx: ${code}`,
     text: [
       `أهلًا ${name.trim() || "بك"}،`,
       "",
-      `رمز التحقق الخاص بك لتفعيل حسابك في أوكليكس هو: ${code}`,
+      `رمز التحقق الخاص بك لتفعيل حسابك في nolx هو: ${code}`,
       `هذا الرمز صالح لمرة واحدة فقط ولمدة ${OTP_TTL_MINUTES} دقائق.`,
       "",
       "إذا لم تطلب إنشاء حساب، يمكنك تجاهل هذه الرسالة.",
@@ -121,7 +121,7 @@ export async function sendVerificationOtpEmail({
     html: `
       <div dir="rtl" style="font-family: Tahoma, Arial, sans-serif; background:#f5efe4; padding:24px; color:#211b14;">
         <div style="max-width:480px; margin:0 auto; background:#fffdf8; border:1px solid #e2d8c7; border-top:3px solid #b58a44; border-radius:12px; padding:28px;">
-          <h1 style="margin:0 0 12px; color:#6d1f2b; font-size:24px;">أوكليكس</h1>
+          <h1 style="margin:0 0 12px; color:#6d1f2b; font-size:24px;">nolx</h1>
           <p style="margin:0 0 12px; font-size:15px;">أهلًا ${safeName}،</p>
           <p style="margin:0 0 20px; font-size:14px; line-height:1.7; color:#71685c;">
             استخدم رمز التحقق التالي لتفعيل بريدك الإلكتروني وإتمام التسجيل لأول مرة:
@@ -133,7 +133,7 @@ export async function sendVerificationOtpEmail({
             هذا الرمز صالح <strong>لمرة واحدة فقط</strong> ولمدة ${OTP_TTL_MINUTES} دقائق.
           </p>
           <p style="margin:0; font-size:12px; color:#71685c;">
-            إذا لم تطلب إنشاء حساب على أوكليكس، يمكنك تجاهل هذه الرسالة بأمان.
+            إذا لم تطلب إنشاء حساب على nolx، يمكنك تجاهل هذه الرسالة بأمان.
           </p>
         </div>
       </div>

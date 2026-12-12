@@ -14,7 +14,7 @@ export function absoluteUrl(path: string): string {
 
 // اسم الموقع والوصف الافتراضي — بنستخدمهم في ميتا كل الصفحات
 // عشان الشكل يبقى موحّد في نتائج البحث والسوشيال.
-export const siteName = "أوكليكس";
+export const siteName = "nolx";
 export const siteDescription =
   "منصة إعلانات مبوبة للبيع والشراء: سيارات، عقارات، موبايلات، أثاث وأكتر — بيع واشتري اللي يليق بيك.";
 
@@ -48,7 +48,7 @@ export function buildMetadata({
       "عقارات",
       "موبايلات",
       "أثاث",
-      "أوكليكس",
+      "nolx",
       ...keywords,
     ],
     ...(path ? { alternates: { canonical: path } } : {}),

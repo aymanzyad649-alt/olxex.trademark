@@ -138,7 +138,7 @@ function getLimiter(policy: RateLimitPolicy): Ratelimit {
   const limiter = new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(policy.limit, policy.window),
-    prefix: `olxex:rate-limit:${policy.name}`,
+    prefix: `nolx:rate-limit:${policy.name}`,
   });
   limiters.set(cacheKey, limiter);
   return limiter;

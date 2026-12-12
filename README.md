@@ -1,6 +1,6 @@
-# أوكليكس — نسخة مبسطة من OLX
+# nolx — نسخة مبسطة من OLX
 
-> **الموقع المباشر:** [افتح أوكليكس](https://olxex-production.up.railway.app). يعرض GitHub ملف المشروع؛ التطبيق يعمل على Railway.
+> **الموقع المباشر:** [افتح nolx](https://olxex-production.up.railway.app). يعرض GitHub ملف المشروع؛ التطبيق يعمل على Railway.
 
 منصة إعلانات مبوبة (بيع وشراء) مبنية بـ **Next.js 16** + **Prisma** + **SQLite** + **Tailwind CSS 4**.
 
@@ -44,14 +44,14 @@ npm run dev
 
 | البريد | كلمة المرور |
 | --- | --- |
-| `demo@olx.local` | `123456` |
-| `sara@olx.local` | `123456` |
+| `demo@nolx.local` | `123456` |
+| `sara@nolx.local` | `123456` |
 
 ## أوامر مفيدة
 
 ```bash
 npm run dev        # تشغيل التطوير
-npm test           # بعد تشغيل OLXEX وتحديد APP_BASE_URL صراحةً
+npm test           # بعد تشغيل nolx وتحديد APP_BASE_URL صراحةً
 npm run build      # بناء للإنتاج
 npm run start      # تشغيل نسخة الإنتاج
 npm run lint       # فحص الكود
@@ -60,7 +60,7 @@ npm run db:studio  # فتح Prisma Studio لمشاهدة الداتابيز
 ```
 
 اختبارات السوق لا تستخدم عنوانًا افتراضيًا حتى لا تتصل بتطبيق آخر يعمل على
-`localhost:3000`. بعد تشغيل OLXEX، استخدم العنوان والمنفذ الفعليين:
+`localhost:3000`. بعد تشغيل nolx، استخدم العنوان والمنفذ الفعليين:
 
 ```bash
 APP_BASE_URL=http://127.0.0.1:3000 npm test
@@ -68,7 +68,7 @@ APP_BASE_URL=http://127.0.0.1:3000 npm test
 
 وفي PowerShell:
 `$env:APP_BASE_URL='http://127.0.0.1:3000'; npm.cmd test`.
-ترفض الاختبارات عنوان الإنتاج المعروف، وتتحقق من هوية أوكليكس، ولا تتبع تحويلًا
+ترفض الاختبارات عنوان الإنتاج المعروف، وتتحقق من هوية nolx، ولا تتبع تحويلًا
 إلى نطاق مختلف.
 
 ## هيكل المشروع
@@ -133,7 +133,7 @@ src/
    `https://<نطاق-التطبيق>/api/internal/backup`. خدمة Cron تستدعي التطبيق؛ لا تحتاج
    إلى ربط Volume قاعدة البيانات بها.
 4. في إعدادات الـbucket، أنشئ Lifecycle Rule لحذف الكائنات تحت
-   `olxex/daily/` بعد 30 يومًا، وفعّل تشفير التخزين وسياسة وصول خاصة.
+   `nolx/daily/` بعد 30 يومًا، وفعّل تشفير التخزين وسياسة وصول خاصة.
 
 ينشئ التطبيق لقطة SQLite متسقة باستخدام `VACUUM INTO` ويضم الصور في أرشيف
 `tar.gz`. يرفع بجانب الأرشيف manifest موقّعًا بـHMAC يشمل SHA-256 للأرشيف
@@ -143,14 +143,14 @@ src/
 لا يعمل المسار إذا لم يُضبط رمز النسخ أو إعدادات S3 أو التخزين الدائم للصور.
 
 لاختبار الاستعادة دون المساس بالإنتاج، نزّل الأرشيف إلى جهاز/بيئة staging فارغة
-أو مرّر URI مثل `s3://<bucket>/olxex/daily/<backup>.tar.gz` إلى:
+أو مرّر URI مثل `s3://<bucket>/nolx/daily/<backup>.tar.gz` إلى:
 
 ```bash
 RESTORE_DIR=/path/outside/workspace npm run db:restore -- <archive-or-s3-uri>
 ```
 
 على Windows استخدم متغير البيئة بصيغة PowerShell:
-`$env:RESTORE_DIR='C:\olxex-restore'; npm.cmd run db:restore -- <archive-or-s3-uri>`.
+`$env:RESTORE_DIR='C:\nolx-restore'; npm.cmd run db:restore -- <archive-or-s3-uri>`.
 يجب أن يكون المسار النهائي غير موجود، وأن يكون مجلده الأب موجودًا وخارج مساحة
 المشروع. تستعيد الأداة إلى مجلد مؤقت بجوار الوجهة، وتتحقق من بنية الأرشيف،
 والتوقيع وSHA-256، وملفات الصور، و`PRAGMA integrity_check` قبل نشر المجلد النهائي
