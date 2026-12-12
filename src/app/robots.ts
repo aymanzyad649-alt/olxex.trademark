@@ -17,6 +17,6 @@ export default function robots(): MetadataRoute.Robots {
         "/static/",
       ],
     },
-    sitemap: "https://olxex-production.up.railway.app/sitemap.xml",
+    sitemap: "https://nolx.up.railway.app/sitemap.xml",
   };
 }

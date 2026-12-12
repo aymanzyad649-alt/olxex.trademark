@@ -12,26 +12,26 @@ export const metadata: Metadata = {
   // اللينك الأساسي اللي بيتستخدم في بناء روابط الميتا والصور.
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3200"),
   title: {
-    default: "أليكس | بيع واشتري اللي يليق بيك",
-    template: "%s | أليكس",
+    default: "nolx | بيع واشتري اللي يليق بيك",
+    template: "%s | nolx",
   },
   description:
     "منصة إعلانات مبوبة للبيع والشراء: سيارات، عقارات، موبايلات، أثاث وأكتر — بيع واشتري اللي يليق بيك.",
-  applicationName: "أليكس",
+  applicationName: "nolx",
   category: "marketplace",
-  keywords: ["إعلانات مبوبة", "بيع وشراء", "سيارات", "عقارات", "موبايلات", "أثاث", "أليكس"],
-  authors: [{ name: "أليكس" }],
+  keywords: ["إعلانات مبوبة", "بيع وشراء", "سيارات", "عقارات", "موبايلات", "أثاث", "nolx"],
+  authors: [{ name: "nolx" }],
   openGraph: {
     type: "website",
     locale: "ar_EG",
-    siteName: "أليكس",
-    title: "أليكس | بيع واشتري اللي يليق بيك",
+    siteName: "nolx",
+    title: "nolx | بيع واشتري اللي يليق بيك",
     description:
       "منصة إعلانات مبوبة للبيع والشراء: سيارات، عقارات، موبايلات، أثاث وأكتر — بيع واشتري اللي يليق بيك.",
   },
   twitter: {
     card: "summary",
-    title: "أليكس | بيع واشتري اللي يليق بيك",
+    title: "nolx | بيع واشتري اللي يليق بيك",
     description:
       "منصة إعلانات مبوبة للبيع والشراء: سيارات، عقارات، موبايلات، أثاث وأكتر — بيع واشتري اللي يليق بيك.",
   },

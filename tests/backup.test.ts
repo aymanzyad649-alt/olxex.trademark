@@ -32,7 +32,7 @@ const testIntegritySecret = "phase-four-test-integrity-secret-0123456789";
 const temporaryDirectories: string[] = [];
 
 async function createTestDirectory(): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "olxex-backup-recovery-test-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "nolx-backup-recovery-test-"));
   temporaryDirectories.push(directory);
   return directory;
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 // اسم الموقع والوصف الافتراضي — بنستخدمهم في ميتا كل الصفحات
 // عشان الشكل يبقى موحّد في نتائج البحث والسوشيال.
-export const siteName = "أليكس";
+export const siteName = "nolx";
 export const siteDescription =
   "منصة إعلانات مبوبة للبيع والشراء: سيارات، عقارات، موبايلات، أثاث وأكتر — بيع واشتري اللي يليق بيك.";
 
@@ -36,7 +36,7 @@ export function buildMetadata({
       "عقارات",
       "موبايلات",
       "أثاث",
-      "أليكس",
+      "nolx",
       ...keywords,
     ],
     ...(path ? { alternates: { canonical: path } } : {}),

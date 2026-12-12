@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 const configuredBaseUrl = process.env.APP_BASE_URL;
 if (!configuredBaseUrl) {
   throw new Error(
-    "APP_BASE_URL is required. Set it to the OLXEX instance under test; refusing an implicit localhost target.",
+    "APP_BASE_URL is required. Set it to the nolx instance under test; refusing an implicit localhost target.",
   );
 }
 
@@ -14,7 +14,7 @@ if (
   baseUrl.username ||
   baseUrl.password ||
   (!isLoopback && baseUrl.protocol !== "https:") ||
-  baseUrl.hostname === "olxex-production.up.railway.app"
+  baseUrl.hostname === "nolx.up.railway.app"
 ) {
   throw new Error("APP_BASE_URL must be an HTTP(S) local address or HTTPS non-production Staging URL.");
 }
@@ -58,12 +58,12 @@ async function getHtml(path: string): Promise<{ status: number; html: string }> 
     location &&
     new URL(location, target).origin !== baseUrl.origin
   ) {
-    throw new Error("OLXEX test target attempted to redirect outside APP_BASE_URL.");
+    throw new Error("nolx test target attempted to redirect outside APP_BASE_URL.");
   }
 
   const html = await response.text();
-  if (!html.includes("أوكليكس")) {
-    throw new Error("APP_BASE_URL did not return the OLXEX application identity.");
+  if (!html.includes("nolx")) {
+    throw new Error("APP_BASE_URL did not return the nolx application identity.");
   }
   return { status: response.status, html };
 }
